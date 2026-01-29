@@ -1,0 +1,352 @@
+================================================================================
+           EJEMPLOS PRÁCTICOS - SCANNER DE CÓDIGOS EN VENTAS
+================================================================================
+
+
+EJEMPLO 1: VENTA SIMPLE DE UN PRODUCTO
+================================================================================
+
+ESCENARIO:
+  Cliente: "María García"
+  Producto: Coca Cola 2L (código: 173195040001)
+  Cantidad: 1
+  Precio: L. 50.00
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Selecciona cliente: "María García"
+  3. El cursor está automáticamente en el scanner
+  4. Escanea código: 173195040001
+  5. RESULTADO:
+     ✅ Coca Cola 2L agregada al carrito
+     Cantidad: 1
+     Subtotal: L. 50.00
+     Total Venta: L. 50.00
+  6. Click "✅ Guardar Venta"
+
+RESULTADO EN BASE DE DATOS:
+  Venta ID: AUTO (ej: 6)
+  Cliente: María García
+  Total: 50.00
+  Fecha: 2025-11-18 14:30:45
+
+  DetalleVenta:
+  - Producto: Coca Cola 2L
+  - Cantidad: 1
+  - Precio Unitario: 50.00
+  - Subtotal: 50.00
+
+
+EJEMPLO 2: VENTA MÚLTIPLE CON INCREMENTO
+================================================================================
+
+ESCENARIO:
+  Cliente: "Juan Pérez" (cliente recurrente)
+  Productos:
+    - Coca Cola 2L (código: 173195040001) - 2 unidades
+    - Fanta Naranja (código: 173195040002) - 1 unidad
+    - Agua 500ml (código: 173195040003) - 3 unidades
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Selecciona cliente: "Juan Pérez"
+  
+  3. PRIMER ESCANEO - Coca Cola 2L
+     Scanner: 173195040001
+     ✅ Coca Cola 2L agregada (1x)
+     Total: L. 50.00
+  
+  4. SEGUNDO ESCANEO - Fanta Naranja
+     Scanner: 173195040002
+     ✅ Fanta Naranja agregada (1x)
+     Total: L. 90.00
+  
+  5. TERCER ESCANEO - Agua 500ml
+     Scanner: 173195040003
+     ✅ Agua 500ml agregada (1x)
+     Total: L. 125.00
+  
+  6. CUARTO ESCANEO - Coca Cola 2L (NUEVAMENTE)
+     Scanner: 173195040001
+     ✅ Coca Cola 2L incrementada (2x)
+     Subtotal: L. 100.00 (2 × 50)
+     Total: L. 175.00
+  
+  7. QUINTO ESCANEO - Agua 500ml (NUEVAMENTE)
+     Scanner: 173195040003
+     ✅ Agua 500ml incrementada (2x)
+     Subtotal: L. 50.00 (2 × 25)
+     Total: L. 200.00
+  
+  8. SEXTO ESCANEO - Agua 500ml (NUEVAMENTE)
+     Scanner: 173195040003
+     ✅ Agua 500ml incrementada (3x)
+     Subtotal: L. 75.00 (3 × 25)
+     Total: L. 225.00
+
+CARRITO FINAL:
+  ┌─────────────────────────────────────┐
+  │ Coca Cola 2L     (2x) →  L. 100.00  │
+  │ Fanta Naranja    (1x) →  L.  40.00  │
+  │ Agua 500ml       (3x) →  L.  75.00  │
+  ├─────────────────────────────────────┤
+  │ TOTAL VENTA              L. 215.00  │
+  └─────────────────────────────────────┘
+
+9. Click "✅ Guardar Venta"
+
+RESULTADO EN BASE DE DATOS:
+  Venta ID: 7
+  Cliente: Juan Pérez
+  Total: 215.00
+  Detalles: 3 productos, 6 unidades totales
+
+
+EJEMPLO 3: CORRECCIÓN DE ERRORES DURANTE VENTA
+================================================================================
+
+ESCENARIO:
+  Cliente: "Carlos López"
+  Objetivo: Vender 5 productos
+  Comete error: Escanea producto equivocado dos veces
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Selecciona cliente: "Carlos López"
+  
+  3. Escanea PRODUCTO CORRECTO 1: 173195040004
+     ✅ Producto X agregado (1x)
+  
+  4. Escanea PRODUCTO CORRECTO 2: 173195040005
+     ✅ Producto Y agregado (1x)
+  
+  5. ERROR: Escanea equivocadamente: 173195040006
+     ✅ Producto Z agregado (1x) ← NO ERA NECESARIO
+  
+  6. CORRECCIÓN: Click botón "🗑️" en Producto Z
+     ← Producto Z removido del carrito
+  
+  7. Escanea PRODUCTO CORRECTO 3: 173195040006 (el correcto)
+     ✅ Producto Z correcto agregado (1x)
+  
+  8. Continúa normalmente...
+
+CARRITO CORREGIDO:
+  - Producto X (1x)
+  - Producto Y (1x)
+  - Producto Z correcto (1x)
+  ← Sin el producto Z incorrecto
+
+
+EJEMPLO 4: AJUSTE MANUAL DE CANTIDADES
+================================================================================
+
+ESCENARIO:
+  Cliente: "Restaurante ABC"
+  El cliente necesita: 50 botellas de agua mineral
+  En lugar de escanear 50 veces
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Selecciona cliente: "Restaurante ABC"
+  
+  3. Escanea AGUA MINERAL: 173195040003
+     ✅ Agua 500ml agregada (1x)
+     Subtotal: L. 25.00
+  
+  4. En el carrito, cambia cantidad de 1 a 50
+     ← El campo dice "1", escribe "50"
+  
+  5. ACTUALIZACIÓN AUTOMÁTICA:
+     Agua 500ml (50x) → L. 1,250.00
+     Total Venta: L. 1,250.00
+  
+  6. Click "✅ Guardar Venta"
+
+
+EJEMPLO 5: VENTA CON ERROR DE CÓDIGO
+================================================================================
+
+ESCENARIO:
+  Scanner tienen código dañado o borra
+
+PASOS:
+  1. Escanea código con defecto: 1234
+     ❌ Código inválido: 1234
+     (Solo tiene 4 dígitos, mínimo son 8)
+  
+  2. SOLUCIÓN OPCIÓN A - Escanear nuevamente
+     Scanner: 173195040001 (código correcto)
+     ✅ Producto agregado
+  
+  3. SOLUCIÓN OPCIÓN B - Escritura manual
+     Campo scanner: escribe 173195040001
+     Presiona ENTER
+     ✅ Producto agregado
+
+
+EJEMPLO 6: BÚSQUEDA POR SKU EN VEZ DE CÓDIGO
+================================================================================
+
+ESCENARIO:
+  El scanner no funciona
+  Código de barra está dañado
+  Necesitas usar SKU del producto
+
+SKU FORMATO: CATEGORÍA-NOMBRE-ID
+EJEMPLO: BEB-COCA-5
+
+PASOS:
+  1. Abre "Nueva Venta"
+  2. El scanner genera SKU automáticamente
+     (Visto en Gestión de Productos como "BEB-COCA-5")
+  
+  3. Escribe en el campo: BEB-COCA-5
+     Presiona ENTER
+  
+  4. El sistema busca y encuentra:
+     ✅ Coca Cola 2L agregada al carrito
+
+NOTA: El sistema busca por:
+  - Código de barra (primero)
+  - SKU (segundo)
+  - ID del producto (tercero)
+
+
+EJEMPLO 7: VENTA MAYORISTA A DISTRIBUIDOR
+================================================================================
+
+ESCENARIO:
+  Cliente: "Distribuidora El Éxito"
+  Compra grande: 200 productos variados
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Selecciona cliente: "Distribuidora El Éxito"
+  
+  3. ESCANEO RÁPIDO (30 segundos):
+     Escanea código 173195040001 → Agrega Coca (1x)
+     Escanea código 173195040001 → Incrementa (2x)
+     [... continuar escaneando ...]
+     [Total de 50 escaneos para 200 unidades]
+  
+  4. AJUSTE FINAL (si es necesario):
+     Modifica cantidades manualmente
+     Por ejemplo: Coca Cola 2L de 50 a 50 ✓
+  
+  5. TOTAL FINAL: L. 15,000.00+
+  
+  6. Click "✅ Guardar Venta"
+
+
+EJEMPLO 8: FLUJO DE PUNTO DE VENTA (POS) REAL
+================================================================================
+
+ESCENARIO: Tienda física durante hora pico
+Vendedor: Carlos
+Cliente: Varios clientes en fila
+
+TRANSACCIÓN 1: Cliente "Ana"
+  07:45 - Abre Nueva Venta
+  07:46 - Cliente Ana
+  07:46 - Escanea 5 productos variados
+  07:47 - Total L. 285.50
+  07:47 - Guardar Venta ✓
+
+TRANSACCIÓN 2: Cliente "Miguel"
+  07:48 - Abre Nueva Venta (modal se reinicia)
+  07:48 - Cliente Miguel
+  07:48 - Escanea 3 productos
+  07:49 - Total L. 120.00
+  07:49 - Guardar Venta ✓
+
+TRANSACCIÓN 3: Cliente "Rosa"
+  07:50 - Abre Nueva Venta
+  07:50 - Cliente Rosa
+  07:51 - Escanea 8 productos
+  07:52 - Total L. 450.75
+  07:52 - Guardar Venta ✓
+
+RESULTADOS AL FIN DEL DÍA:
+  Total Ventas: 3
+  Monto Total: L. 856.25
+  Promedio por Venta: L. 285.42
+
+
+EJEMPLO 9: MANEJO DE DEVOLUCIONES
+================================================================================
+
+ESCENARIO:
+  Cliente devuelve 2 botellas de agua
+  Necesitas registrar como venta negativa (o crédito)
+
+PASOS:
+  1. Click "➕ Nueva Venta"
+  2. Cliente: "Devolución - Juan Pérez" (crear cliente especial)
+  
+  3. En lugar de agregar productos:
+     Modifica cantidad a NEGATIVA (si el sistema lo permite)
+     O crea venta con total 0 y nota en comentarios
+  
+  ALTERNATIVA:
+  Si el sistema no soporta negativos:
+  1. Ajusta en "Gestión de Productos"
+  2. Aumenta stock manualmente
+  3. Registra nota en log
+
+
+EJEMPLO 10: DESCUENTOS Y PROMOCIONES
+================================================================================
+
+ESCENARIO:
+  Venta con descuento por cantidad
+  Cliente compra 100 unidades y tiene 10% de descuento
+
+PASOS:
+  1. Nueva Venta
+  2. Cliente: "Supermercado XYZ"
+  3. Escanea 100 unidades de productos
+  4. Total ANTES: L. 2,500.00
+  5. DESCUENTO MANUAL:
+     (el sistema actual no tiene descuentos automáticos)
+     Modifica cantidad o precio si es necesario
+     O anota en comentarios: "-10% descuento"
+  
+  NOTA: Para implementar descuentos automáticos,
+        sería necesario agregar campo en API y base de datos
+
+
+MEJORES PRÁCTICAS OBSERVADAS EN EJEMPLOS
+================================================================================
+
+✓ VELOCIDAD:
+  - Un escaneo tarda ~0.5 segundos
+  - Feedback visual inmediato
+  - Ideal para punto de venta
+
+✓ PRECISIÓN:
+  - Sistema valida automáticamente
+  - Previene códigos inválidos
+  - Búsqueda robusta
+
+✓ FLEXIBILIDAD:
+  - Incremento automático para repeticiones
+  - Ajuste manual de cantidades
+  - Eliminación fácil de errores
+
+✓ SEGURIDAD:
+  - Cliente debe estar seleccionado
+  - Validación en múltiples niveles
+  - Registro permanente en BD
+
+✓ EXPERIENCIA:
+  - Interfaz intuitiva
+  - Feedback visual claro
+  - Flujo rápido sin complicaciones
+
+
+================================================================================
+                  Espero que estos ejemplos te sean útiles
+                      para maximizar la eficiencia
+             en el uso del sistema de escaneo de códigos de barra
+================================================================================

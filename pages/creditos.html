@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Créditos - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .main-content {
+            padding: 2em;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+        }
+
+        .main-content > h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 0;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .creditos-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2em;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* LADO IZQUIERDO: LISTADO DE CLIENTES */
+        .creditos-list-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+            overflow: hidden;
+        }
+
+        .creditos-search {
+            display: flex;
+            gap: 0.8em;
+            align-items: stretch;
+        }
+
+        .creditos-search input {
+            flex: 1;
+            padding: 0.8em;
+            border: 2px solid #f0f0f0;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .creditos-search input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .tab-buttons button {
+            flex: 1;
+            padding: 0.8em;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .tab-buttons button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-buttons button:hover:not(.active) {
+            background: #e8e8e8;
+        }
+
+        /* LISTA DE CLIENTES */
+        #contenido {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5em;
+        }
+
+        .cliente-fila {
+            display: grid;
+            grid-template-columns: 1fr 130px 80px;
+            gap: 1em;
+            align-items: center;
+            padding: 1.2em;
+            background: #fafafa;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cliente-fila:hover {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left-color: #764ba2;
+        }
+
+        .cliente-nombre {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .cliente-debe {
+            text-align: right;
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 0.95em;
+        }
+
+        .cliente-acciones {
+            text-align: right;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.6em 1.2em;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3em 2em;
+            color: #999;
+            font-size: 1em;
+        }
+
+        /* LADO DERECHO: ESTADÍSTICAS */
+        .stats-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2em;
+        }
+
+        .stats-section h3 {
+            color: #333;
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        .stat-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            padding: 1.2em;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            display: block;
+            color: #666;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.5em;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* ALERTAS */
+        #alert {
+            padding: 1em;
+            border-radius: 6px;
+            display: none;
+            margin-bottom: 1em;
+            font-weight: 600;
+        }
+
+        #alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        #alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 3% auto;
+            padding: 2em;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2em;
+            padding-bottom: 1.5em;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.6em;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+            line-height: 1;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1em;
+            margin-bottom: 2em;
+        }
+
+        .modal-stat {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid #667eea;
+        }
+
+        .modal-stat label {
+            display: block;
+            color: #666;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 0.5em;
+        }
+
+        .modal-stat .value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #modal-ventas {
+            margin: 1.5em 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .venta-modal-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            padding: 1.2em;
+            margin-bottom: 0.8em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .venta-modal-card:hover {
+            background: white;
+            transform: translateX(5px);
+            border-left-color: #764ba2;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .venta-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8em;
+            font-weight: 600;
+        }
+
+        .venta-fecha {
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .venta-monto {
+            color: #27ae60;
+            font-size: 1em;
+        }
+
+        .venta-productos {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 0.8em;
+        }
+
+        .venta-estado {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75em;
+            color: #999;
+        }
+
+        .modal-pago {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            padding: 1.5em;
+            border-radius: 8px;
+            margin: 1.5em 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .modal-pago label {
+            display: block;
+            margin-bottom: 0.5em;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .modal-pago input {
+            width: 100%;
+            padding: 0.8em;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .modal-pago input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1em;
+            justify-content: flex-end;
+            padding-top: 1.5em;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+            border: none;
+            padding: 0.8em 1.5em;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            padding: 0.8em 1.5em;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        }
+
+        #venta-productos-detalle {
+            background: #fafafa;
+            padding: 1em;
+            border-radius: 6px;
+            margin: 1em 0;
+            font-size: 0.9em;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .creditos-container {
+                grid-template-columns: 1fr;
+            }
+
+            .cliente-fila {
+                grid-template-columns: 1fr 100px 70px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1em;
+            }
+
+            .creditos-container {
+                grid-template-columns: 1fr;
+            }
+
+            .cliente-fila {
+                grid-template-columns: 1fr;
+                gap: 0.5em;
+            }
+
+            .cliente-debe {
+                text-align: left;
+            }
+
+            .cliente-acciones {
+                text-align: left;
+            }
+
+            .modal-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar (heredado de main.css) -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Usuario</strong>
+                <small id="rol-usuario">Rol</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar (heredado de main.css) -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas (POS)</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" class="active" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>💳 Gestión de Créditos</h2>
+
+            <div id="alert" class="alert"></div>
+
+            <div class="creditos-container">
+                <!-- LADO IZQUIERDO: LISTADO -->
+                <div class="creditos-list-section">
+                    <div class="creditos-search">
+                        <input type="text" id="buscar" placeholder="🔍 Buscar cliente...">
+                        <div class="tab-buttons">
+                            <button class="active" onclick="mostrarPendientes()">⏳ Pendientes</button>
+                            <button onclick="mostrarHistorial()">✅ Pagados</button>
+                        </div>
+                    </div>
+
+                    <div id="contenido">
+                        <div class="empty-state">Cargando clientes...</div>
+                    </div>
+                </div>
+
+                <!-- LADO DERECHO: ESTADÍSTICAS -->
+                <div class="stats-section">
+                    <h3>📊 Estadísticas</h3>
+                    
+                    <div class="stat-item">
+                        <span class="stat-label">Clientes con Deuda</span>
+                        <span class="stat-value" id="stat-clientes">0</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Monto Total Adeudado</span>
+                        <span class="stat-value" id="stat-monto">L. 0.00</span>
+                    </div>
+
+                    <div class="stat-item">
+                        <span class="stat-label">Créditos Pagados</span>
+                        <span class="stat-value" id="stat-pagados">0</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos active">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal Principal: Detalles del Cliente -->
+    <div id="modalDetalles" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-titulo">Créditos del Cliente</h2>
+                <button class="close-btn" onclick="cerrarModal()">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-stats">
+                    <div class="modal-stat">
+                        <label>Total Comprado</label>
+                        <div class="value" id="modal-monto-total">L. 0.00</div>
+                    </div>
+                    <div class="modal-stat">
+                        <label>Total Pagado</label>
+                        <div class="value" id="modal-monto-pagado">L. 0.00</div>
+                    </div>
+                    <div class="modal-stat">
+                        <label>Saldo Pendiente</label>
+                        <div class="value" id="modal-saldo">L. 0.00</div>
+                    </div>
+                </div>
+
+                <h3 style="margin: 1.5em 0 1em; color: #333; font-size: 1.1em;">📦 Compras Realizadas</h3>
+                <div id="modal-ventas"></div>
+
+                <div id="modal-pago" class="modal-pago">
+                    <label>💰 Monto a Pagar:</label>
+                    <input type="number" id="montoPago" placeholder="0.00" step="0.01" min="0">
+                </div>
+            </div>
+
+            <div id="modal-footer" class="modal-footer">
+                <button class="btn-secondary" onclick="cerrarModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Secundaria: Detalle de Venta Individual -->
+    <div id="modalVentaDetalle" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📅 Detalle de Compra</h2>
+                <button class="close-btn" onclick="cerrarModalVenta()">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div id="venta-fecha" style="font-weight: 600; margin-bottom: 1.5em; color: #667eea; font-size: 1em;"></div>
+                <h4 style="margin: 1em 0 0.8em; color: #333; font-size: 0.95em;">📦 Productos</h4>
+                <div id="venta-productos-detalle"></div>
+                <div style="background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%); padding: 1.2em; border-radius: 8px; margin-top: 1.5em; border-left: 4px solid #667eea;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.8em; font-weight: 600;">
+                        <span>Monto Total:</span>
+                        <strong id="venta-monto-detalle" style="color: #27ae60; font-size: 1.1em;">L. 0.00</strong>
+                    </div>
+                    <div id="venta-estado-detalle" style="color: #666; font-size: 0.85em;"></div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="cerrarModalVenta()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/fab.js"></script>
+
+    <script>
+        let clienteActual = null;
+        let vista = 'pendientes';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarClientes();
+            document.getElementById('buscar').addEventListener('input', filtrarClientes);
+        });
+
+        async function cargarClientes() {
+            try {
+                const accion = vista === 'pendientes' ? 'listar' : 'listar-historial';
+                const respuesta = await hacerPeticion(`../api/creditos.php?action=${accion}`, 'GET');
+                
+                if (respuesta.exito && respuesta.datos) {
+                    const clientesAgrupados = agruparPorCliente(respuesta.datos);
+                    mostrarClientesFilas(clientesAgrupados);
+                    actualizarEstadisticas(clientesAgrupados, respuesta.datos);
+                } else {
+                    mostrarError(respuesta.mensaje || 'Error al cargar créditos');
+                }
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        function agruparPorCliente(creditos) {
+            const agrupado = {};
+            
+            creditos.forEach(credito => {
+                const clave = credito.id_cliente;
+                if (!agrupado[clave]) {
+                    agrupado[clave] = {
+                        id_cliente: credito.id_cliente,
+                        nombre: credito.nombre_cliente,
+                        apellido: credito.apellido_cliente,
+                        creditos: []
+                    };
+                }
+                agrupado[clave].creditos.push(credito);
+            });
+            
+            return Object.values(agrupado);
+        }
+
+        function mostrarClientesFilas(clientesAgrupados) {
+            const contenido = document.getElementById('contenido');
+            
+            if (clientesAgrupados.length === 0) {
+                contenido.innerHTML = '<div class="empty-state">No hay clientes con créditos ' + vista + '</div>';
+                return;
+            }
+
+            let html = '';
+            clientesAgrupados.forEach(cliente => {
+                const saldoPendiente = cliente.creditos.reduce((sum, c) => sum + parseFloat(c.saldo_pendiente), 0);
+                const nombre = cliente.nombre + ' ' + (cliente.apellido || '');
+
+                html += `
+                    <div class="cliente-fila">
+                        <div class="cliente-nombre" onclick="verDetalles('${nombre}', ${cliente.id_cliente})">👤 ${nombre}</div>
+                        <div class="cliente-debe">L. ${saldoPendiente.toFixed(2)}</div>
+                        <div class="cliente-acciones">
+                            <button class="btn-primary" onclick="verDetalles('${nombre}', ${cliente.id_cliente})">Ver</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            contenido.innerHTML = html;
+        }
+
+        async function verDetalles(nombreCliente, idCliente) {
+            try {
+                const respuesta = await hacerPeticion(`../api/creditos.php?action=listar`, 'GET');
+                
+                if (respuesta.exito && respuesta.datos) {
+                    const creditosCliente = respuesta.datos.filter(c => c.id_cliente == idCliente);
+                    clienteActual = {
+                        nombre: nombreCliente,
+                        id_cliente: idCliente,
+                        creditos: creditosCliente
+                    };
+                    mostrarModalDetalles();
+                } else {
+                    mostrarError(respuesta.mensaje || 'Error al obtener detalles');
+                }
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        async function mostrarModalDetalles() {
+            document.getElementById('modal-titulo').textContent = 'Créditos de ' + clienteActual.nombre;
+            
+            const montoTotal = clienteActual.creditos.reduce((sum, c) => sum + parseFloat(c.monto_total), 0);
+            const montoPagado = clienteActual.creditos.reduce((sum, c) => sum + parseFloat(c.monto_pagado), 0);
+            const saldoPendiente = clienteActual.creditos.reduce((sum, c) => sum + parseFloat(c.saldo_pendiente), 0);
+
+            document.getElementById('modal-monto-total').textContent = 'L. ' + montoTotal.toFixed(2);
+            document.getElementById('modal-monto-pagado').textContent = 'L. ' + montoPagado.toFixed(2);
+            document.getElementById('modal-saldo').textContent = 'L. ' + saldoPendiente.toFixed(2);
+
+            let ventasHtml = '';
+            for (const credito of clienteActual.creditos) {
+                try {
+                    const respuesta = await hacerPeticion(`../api/creditos.php?action=detalles&id=${credito.id_credito}`, 'GET');
+                    
+                    if (respuesta.exito && respuesta.datos) {
+                        const detalles = respuesta.datos.productos || [];
+                        const fecha = new Date(credito.fecha_creacion).toLocaleDateString('es-HN');
+                        const hora = new Date(credito.fecha_creacion).toLocaleTimeString('es-HN');
+                        
+                        let productosResumen = detalles.slice(0, 2).map(p => p.nombre_producto).join(', ');
+                        if (detalles.length > 2) {
+                            productosResumen += ` +${detalles.length - 2} más`;
+                        }
+                        
+                        ventasHtml += `
+                            <div class="venta-modal-card" onclick="verDetalleVenta(${credito.id_credito}, '${fecha}', '${hora}')">
+                                <div class="venta-header">
+                                    <div class="venta-fecha">📅 ${fecha} ${hora}</div>
+                                    <div class="venta-monto">L. ${parseFloat(credito.monto_total).toFixed(2)}</div>
+                                </div>
+                                <div class="venta-productos">
+                                    ${productosResumen}
+                                </div>
+                                <div class="venta-estado">
+                                    <span>Pagado: L. ${parseFloat(credito.monto_pagado).toFixed(2)}</span>
+                                    <span>Pendiente: L. ${parseFloat(credito.saldo_pendiente).toFixed(2)}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error cargando detalles:', error);
+                }
+            }
+
+            document.getElementById('modal-ventas').innerHTML = ventasHtml;
+
+            const esPendiente = saldoPendiente > 0;
+            const modalPago = document.getElementById('modal-pago');
+            const footer = document.getElementById('modal-footer');
+
+            if (esPendiente) {
+                modalPago.style.display = 'block';
+                document.getElementById('montoPago').value = saldoPendiente.toFixed(2);
+                footer.innerHTML = `
+                    <button class="btn-secondary" onclick="cerrarModal()">Cerrar</button>
+                    <button class="btn-success" onclick="registrarPagoTotal()">💰 Cobrar Todo</button>
+                `;
+            } else {
+                modalPago.style.display = 'none';
+                footer.innerHTML = `<button class="btn-primary" onclick="cerrarModal()">Cerrar</button>`;
+            }
+
+            document.getElementById('modalDetalles').style.display = 'block';
+        }
+
+        async function verDetalleVenta(idCredito, fecha, hora) {
+            try {
+                const url = `../api/creditos.php?action=detalles&id=${idCredito}`;
+                console.log('📍 Llamando API:', url);
+                
+                const respuesta = await hacerPeticion(url, 'GET');
+                
+                console.log('📦 Respuesta de la API:', respuesta);
+                
+                if (respuesta.exito && respuesta.datos) {
+                    const credito = respuesta.datos.credito;
+                    const detalles = respuesta.datos.productos || [];
+                    
+                    console.log('📋 Crédito:', credito);
+                    console.log('📦 Detalles productos:', detalles);
+                    
+                    const tipoVenta = detalles.length > 0 ? detalles[0].tipo_venta : 'credito';
+
+                    document.getElementById('venta-fecha').textContent = fecha + ' a las ' + hora;
+                    
+                    let productosHtml = '';
+                    detalles.forEach(prod => {
+                        console.log('🛍️ Procesando producto:', prod);
+                        productosHtml += `
+                            <div style="padding: 0.8em 0; border-bottom: 1px solid #e0e0e0; font-size: 0.9em;">
+                                <div style="font-weight: 600; color: #333;">${prod.nombre_producto}</div>
+                                <div style="display: flex; justify-content: space-between; color: #666; margin-top: 0.3em;">
+                                    <span>${prod.cantidad} x L. ${parseFloat(prod.precio_unitario).toFixed(2)}</span>
+                                    <span>L. ${parseFloat(prod.subtotal).toFixed(2)}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    if (detalles.length === 0) {
+                        console.warn('⚠️ Sin detalles para este crédito');
+                        productosHtml = '<div style="color: #999; font-size: 0.9em;">Sin detalles</div>';
+                    }
+                    document.getElementById('venta-productos-detalle').innerHTML = productosHtml;
+                    
+                    document.getElementById('venta-monto-detalle').textContent = 'L. ' + parseFloat(credito.monto_total).toFixed(2);
+                    
+                    const tipoVentaIcon = tipoVenta === 'credito' ? '💳' : '💵';
+                    const tipoVentaTexto = tipoVenta === 'credito' ? 'CRÉDITO' : 'CONTADO';
+                    const estado = credito.estado === 'Pendiente' ? '⏳ ' : '✅ ';
+                    document.getElementById('venta-estado-detalle').innerHTML = `
+                        ${estado} ${credito.estado}<br>
+                        <small style="color: #999;">Tipo: ${tipoVentaIcon} ${tipoVentaTexto}</small><br>
+                        <small style="color: #999;">Pagado: L. ${parseFloat(credito.monto_pagado).toFixed(2)} | Pendiente: L. ${parseFloat(credito.saldo_pendiente).toFixed(2)}</small>
+                    `;
+                    
+                    document.getElementById('modalVentaDetalle').style.display = 'block';
+                } else {
+                    mostrarError(respuesta.mensaje || 'Error al obtener detalles');
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        async function registrarPagoTotal() {
+            const monto = parseFloat(document.getElementById('montoPago').value);
+            const saldoPendiente = clienteActual.creditos.reduce((sum, c) => sum + parseFloat(c.saldo_pendiente), 0);
+
+            if (!monto || monto <= 0) {
+                mostrarError('Ingresa un monto válido');
+                return;
+            }
+
+            if (monto > saldoPendiente) {
+                mostrarError('El monto no puede ser mayor al saldo pendiente');
+                return;
+            }
+
+            try {
+                let montoPendiente = monto;
+                
+                for (const credito of clienteActual.creditos) {
+                    if (montoPendiente <= 0) break;
+                    
+                    const aPagar = Math.min(montoPendiente, parseFloat(credito.saldo_pendiente));
+                    const respuesta = await hacerPeticion('../api/creditos.php?action=pagar', 'POST', {
+                        id_credito: credito.id_credito,
+                        monto_pago: aPagar
+                    });
+
+                    if (!respuesta.exito) {
+                        mostrarError(respuesta.mensaje || 'Error al registrar pago');
+                        return;
+                    }
+
+                    montoPendiente -= aPagar;
+                }
+
+                mostrarExito('✅ Pago registrado exitosamente');
+                cerrarModal();
+                cargarClientes();
+            } catch (error) {
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        function mostrarPendientes() {
+            vista = 'pendientes';
+            document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-buttons button')[0].classList.add('active');
+            cargarClientes();
+        }
+
+        function mostrarHistorial() {
+            vista = 'historial';
+            document.querySelectorAll('.tab-buttons button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-buttons button')[1].classList.add('active');
+            cargarClientes();
+        }
+
+        function actualizarEstadisticas(clientesAgrupados, todos) {
+            const totalClientes = clientesAgrupados.length;
+            const montoTotal = clientesAgrupados.reduce((sum, cliente) => {
+                return sum + cliente.creditos.reduce((s, c) => s + parseFloat(c.saldo_pendiente), 0);
+            }, 0);
+            const pagados = todos.filter(c => c.estado === 'Pagado').length;
+
+            document.getElementById('stat-clientes').textContent = totalClientes;
+            document.getElementById('stat-monto').textContent = 'L. ' + montoTotal.toFixed(2);
+            document.getElementById('stat-pagados').textContent = pagados;
+        }
+
+        function filtrarClientes() {
+            const busqueda = document.getElementById('buscar').value.toLowerCase();
+            const filas = document.querySelectorAll('.cliente-fila');
+
+            filas.forEach(fila => {
+                const nombre = fila.querySelector('.cliente-nombre').textContent.toLowerCase();
+                fila.style.display = nombre.includes(busqueda) ? '' : 'none';
+            });
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalDetalles').style.display = 'none';
+            document.getElementById('montoPago').value = '';
+        }
+
+        function cerrarModalVenta() {
+            document.getElementById('modalVentaDetalle').style.display = 'none';
+        }
+
+        function mostrarError(mensaje) {
+            const alert = document.getElementById('alert');
+            alert.className = 'alert error';
+            alert.textContent = '❌ ' + mensaje;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 5000);
+        }
+
+        function mostrarExito(mensaje) {
+            const alert = document.getElementById('alert');
+            alert.className = 'alert success';
+            alert.textContent = mensaje;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 5000);
+        }
+
+        async function hacerPeticion(url, metodo = 'GET', datos = null) {
+            try {
+                const opciones = {
+                    method: metodo,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (datos) opciones.body = JSON.stringify(datos);
+                
+                const respuesta = await fetch(url, opciones);
+                const texto = await respuesta.text();
+                
+                if (!texto || texto.trim().length === 0) {
+                    throw new Error('Respuesta vacía del servidor');
+                }
+                
+                let json;
+                try {
+                    json = JSON.parse(texto);
+                } catch (parseError) {
+                    console.error('Error parseando JSON:', texto);
+                    throw new Error('Respuesta inválida del servidor');
+                }
+                
+                if (!respuesta.ok) {
+                    if (json && json.mensaje) {
+                        throw new Error(json.mensaje);
+                    } else {
+                        throw new Error(`HTTP ${respuesta.status}`);
+                    }
+                }
+                
+                return json;
+            } catch (error) {
+                console.error('Error:', error.message);
+                throw error;
+            }
+        }
+
+        function logout() {
+            if (confirm('¿Cerrar sesión?')) {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('rol');
+                window.location.href = '../Public/Login.html';
+            }
+        }
+
+        window.onclick = function(event) {
+            const modal1 = document.getElementById('modalDetalles');
+            const modal2 = document.getElementById('modalVentaDetalle');
+            if (event.target == modal1) {
+                modal1.style.display = 'none';
+            }
+            if (event.target == modal2) {
+                modal2.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

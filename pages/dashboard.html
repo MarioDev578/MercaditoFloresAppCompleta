@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <style>
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5em;
+            margin-bottom: 2em;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #007bff;
+            margin: 0.5em 0;
+        }
+
+        .stat-card .label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stat-card .icon {
+            font-size: 2em;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .chart-container h3 {
+            color: #007bff;
+            margin-bottom: 1em;
+        }
+
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1em;
+        }
+
+        .chart-label {
+            width: 150px;
+            font-size: 0.9em;
+        }
+
+        .chart-bar-fill {
+            flex: 1;
+            background: #007bff;
+            height: 30px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5em;
+            color: white;
+            font-weight: bold;
+            margin: 0 0.5em;
+        }
+
+        .list-container {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .list-container h3 {
+            color: #007bff;
+            margin-bottom: 1em;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>📊 Dashboard - Resumen General</h2>
+
+            <!-- Stats Cards -->
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <div class="icon">📦</div>
+                    <div class="number" id="totalProductos">0</div>
+                    <div class="label">Productos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">👥</div>
+                    <div class="number" id="totalClientes">0</div>
+                    <div class="label">Clientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">💰</div>
+                    <div class="number" id="totalVentas">0</div>
+                    <div class="label">Ventas Hoy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon">💵</div>
+                    <div class="number" id="totalIngresos">L. 0</div>
+                    <div class="label">Ingresos</div>
+                </div>
+            </div>
+
+            <!-- Recent Sales -->
+            <div class="list-container">
+                <h3>📈 Últimas Ventas</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Vendedor</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ventasRecientes">
+                        <tr class="loading-row">
+                            <td colspan="5" style="text-align: center;">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Top Products -->
+            <div class="chart-container">
+                <h3>🏆 Productos Más Vendidos</h3>
+                <div id="topProductos">
+                    <p style="text-align: center;">Cargando...</p>
+                </div>
+            </div>
+
+            <!-- Stock Alert -->
+            <div class="list-container">
+                <h3>⚠️ Productos con Bajo Stock</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockBajo">
+                        <tr>
+                            <td colspan="3" style="text-align: center;">Cargando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script>
+        // Guardar la fecha actual al cargar
+        let fechaActual = new Date().toDateString();
+
+        window.addEventListener('load', function() {
+            cargarDashboard();
+            verificarCambioFecha();
+        });
+
+        // Verificar cada minuto si cambió la fecha (para reiniciar a medianoche)
+        setInterval(verificarCambioFecha, 60000); // Cada 60 segundos
+
+        function verificarCambioFecha() {
+            const fechaNueva = new Date().toDateString();
+            if (fechaNueva !== fechaActual) {
+                console.log('📅 Cambio de fecha detectado. Reiniciando dashboard...');
+                fechaActual = fechaNueva;
+                cargarDashboard();
+            }
+        }
+
+        async function cargarDashboard() {
+            try {
+                // Cargar productos
+                let productos = [];
+                try {
+                    productos = await cargarDatos('../api/productos.php?action=listar');
+                    if (!Array.isArray(productos)) productos = [];
+                } catch (e) {
+                    console.error('Error cargando productos:', e);
+                    productos = [];
+                }
+                document.getElementById('totalProductos').textContent = productos.length || 0;
+
+                // Cargar clientes
+                let clientes = [];
+                try {
+                    clientes = await cargarDatos('../api/clientes.php?action=listar');
+                    if (!Array.isArray(clientes)) clientes = [];
+                } catch (e) {
+                    console.error('Error cargando clientes:', e);
+                    clientes = [];
+                }
+                document.getElementById('totalClientes').textContent = clientes.length || 0;
+
+                // Cargar ventas SOLO DE HOY
+                let ventas = [];
+                try {
+                    ventas = await cargarDatos('../api/ventas.php?action=listar&hoy=1');
+                    if (!Array.isArray(ventas)) ventas = [];
+                    console.log('📊 Ventas de hoy:', ventas.length);
+                } catch (e) {
+                    console.error('Error cargando ventas:', e);
+                    ventas = [];
+                }
+                document.getElementById('totalVentas').textContent = ventas.length || 0;
+
+                // Calcular ingresos totales (SOLO HOY)
+                const totalIngresos = ventas.reduce((sum, v) => {
+                    const total = parseFloat(v.total) || 0;
+                    return sum + total;
+                }, 0);
+                document.getElementById('totalIngresos').textContent = 'L. ' + totalIngresos.toFixed(2);
+
+                // Mostrar últimas ventas (HOY)
+                mostrarUltimasVentas(Array.isArray(ventas) ? ventas.slice(0, 5) : []);
+
+                // Mostrar productos más vendidos
+                mostrarTopProductos(Array.isArray(productos) ? productos.slice(0, 5) : []);
+
+                // Mostrar productos con bajo stock (usar stock_minimo)
+                const productosStockBajo = productos.filter(p => {
+                    const stock = parseInt(p.stock) || 0;
+                    const stockMinimo = parseInt(p.stock_minimo) || 10;
+                    return stock <= stockMinimo;
+                });
+                mostrarStockBajo(productosStockBajo);
+
+                // Actualizar fecha/hora en el dashboard
+                const ahora = new Date();
+                const fechaFormato = ahora.toLocaleDateString('es-ES', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                console.log('✅ Dashboard actualizado -', fechaFormato);
+            } catch (error) {
+                console.error('Error general en cargarDashboard:', error);
+                document.getElementById('totalProductos').textContent = '0';
+                document.getElementById('totalClientes').textContent = '0';
+                document.getElementById('totalVentas').textContent = '0';
+                document.getElementById('totalIngresos').textContent = 'L. 0.00';
+            }
+        }
+
+        function mostrarUltimasVentas(ventas) {
+            const tbody = document.getElementById('ventasRecientes');
+            
+            if (!Array.isArray(ventas) || ventas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No hay ventas registradas hoy</td></tr>';
+                return;
+            }
+
+            try {
+                tbody.innerHTML = ventas.map(v => {
+                    const nombre_cliente = v.nombre_cliente || '-';
+                    const nombre_usuario = v.nombre_usuario || '-';
+                    const fecha = v.fecha_venta || '-';
+                    const total = v.total ? parseFloat(v.total).toFixed(2) : '0.00';
+                    const estado = v.estado || 'Completada';
+                    
+                    return `
+                        <tr>
+                            <td>${nombre_cliente}</td>
+                            <td>${nombre_usuario}</td>
+                            <td>${fecha}</td>
+                            <td>L. ${total}</td>
+                            <td><span style="background: #28a745; color: white; padding: 0.25em 0.5em; border-radius: 4px;">${estado}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Error en mostrarUltimasVentas:', e);
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: red;">Error al cargar ventas</td></tr>';
+            }
+        }
+
+        function mostrarTopProductos(productos) {
+            const container = document.getElementById('topProductos');
+            
+            if (!Array.isArray(productos) || productos.length === 0) {
+                container.innerHTML = '<p style="text-align: center;">No hay productos</p>';
+                return;
+            }
+
+            try {
+                container.innerHTML = productos.map(p => {
+                    const nombre = p.nombre_producto || 'Producto sin nombre';
+                    const stock = parseInt(p.stock) || 0;
+                    // Porcentaje basado en stock (máximo 100 para 50 unidades)
+                    const porcentaje = Math.min(100, Math.round((stock / 50) * 100));
+                    
+                    return `
+                        <div class="chart-bar">
+                            <div class="chart-label">${nombre}</div>
+                            <div class="chart-bar-fill" style="width: ${porcentaje}%">${porcentaje}%</div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Error en mostrarTopProductos:', e);
+                container.innerHTML = '<p style="text-align: center; color: red;">Error al cargar productos</p>';
+            }
+        }
+
+        function mostrarStockBajo(productos) {
+            const tbody = document.getElementById('stockBajo');
+            
+            if (!Array.isArray(productos) || productos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center;">Todos los productos tienen stock adecuado</td></tr>';
+                return;
+            }
+
+            try {
+                tbody.innerHTML = productos.map(p => {
+                    const nombre = p.nombre_producto || '-';
+                    const stock = parseInt(p.stock) || 0;
+                    const stockMinimo = parseInt(p.stock_minimo) || 10;
+                    
+                    return `
+                        <tr>
+                            <td>${nombre}</td>
+                            <td><strong>${stock}</strong></td>
+                            <td>${stockMinimo}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                console.error('Error en mostrarStockBajo:', e);
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: red;">Error al cargar stock</td></tr>';
+            }
+        }
+    </script>
+
+    <script src="../assets/js/fab.js"></script>
+</body>
+</html>

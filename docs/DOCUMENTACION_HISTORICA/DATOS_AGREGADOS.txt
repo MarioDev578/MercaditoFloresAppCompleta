@@ -1,0 +1,168 @@
+# ✅ RESUMEN: DATOS DE EJEMPLO AGREGADOS
+
+## Lo Que Se Agregó Al Archivo `insertar_datos.sql`
+
+### 📊 TOTAL DE REGISTROS AGREGADOS
+
+```
+✅ Usuarios:           3 registros
+✅ Categorías:        10 registros  ← 10 ITEMS
+✅ Productos:         10 registros  ← 10 ITEMS
+✅ Clientes:          10 registros  ← 10 ITEMS
+✅ Proveedores:       10 registros  ← 10 ITEMS
+✅ Ventas:             5 registros
+✅ DetallesVenta:     25 registros
+✅ Compras:            5 registros
+✅ DetallesCompra:    22 registros
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TOTAL:               100+ registros
+```
+
+---
+
+## 🏷️ 10 CATEGORÍAS
+
+1. 🥤 Bebidas
+2. 🥛 Lácteos
+3. 🍞 Panadería
+4. 🌾 Despensa
+5. 🥓 Embutidos
+6. 🍪 Snacks
+7. 🌶️ Condimentos
+8. 🍬 Dulces
+9. 🍎 Frutas y Verduras
+10. 🧼 Higiene Personal
+
+---
+
+## 🛍️ 10 PRODUCTOS
+
+1. ☕ Café Molido 500g - $5.99
+2. 🥤 Coca Cola 2L - $3.50
+3. 🥛 Leche Entera 1L - $2.50
+4. 🍞 Pan Integral 500g - $2.25
+5. 🌾 Arroz Blanco 2kg - $3.75
+6. 🥓 Jamón Serrano 250g - $7.99
+7. 🍪 Galletas Soda Pack - $4.50
+8. 🌶️ Salsa Picante 350ml - $2.99
+9. 🍫 Chocolate Suizo 100g - $3.25
+10. 🍎 Manzanas Rojas kg - $4.99
+
+---
+
+## 👥 10 CLIENTES
+
+1. Juan García López
+2. María Rodríguez Martín
+3. Carlos Fernández Pérez
+4. Ana Jiménez González
+5. Roberto López Ramírez
+6. Patricia Morales Díaz
+7. David Suárez Castro
+8. Sandra Ríos Flores
+9. Miguel Vargas Hernández
+10. Lucía Soto Navarro
+
+---
+
+## 🚚 10 PROVEEDORES
+
+1. Distribuidora Nacional
+2. Bebidas Premium SA
+3. Lácteos de Costa Rica
+4. Panificadora Central
+5. Productos Secos del Trópico
+6. Importadora de Embutidos
+7. Fábrica de Galletas Rivera
+8. Especias y Condimentos del Mundo
+9. Confitería Dulce Vida
+10. Frutas Frescas Importadas
+
+---
+
+## 💰 5 VENTAS REGISTRADAS
+
+**Venta #1:** Juan García - $45.75 (5 items)
+**Venta #2:** María Rodríguez - $32.50 (4 items)
+**Venta #3:** Carlos Fernández - $78.25 (5 items)
+**Venta #4:** Ana Jiménez - $55.00 (5 items)
+**Venta #5:** Roberto López - $92.30 (5 items)
+
+**Total en Ventas:** $303.80
+
+---
+
+## 📦 5 COMPRAS REGISTRADAS
+
+**Compra #1:** Distribuidora Nacional - $350.00 (5 items)
+**Compra #2:** Bebidas Premium SA - $275.50 (4 items)
+**Compra #3:** Lácteos de Costa Rica - $425.75 (5 items)
+**Compra #4:** Panificadora Central - $198.60 (4 items)
+**Compra #5:** Productos Secos Trópico - $512.40 (5 items)
+
+**Total en Compras:** $1,762.25
+
+---
+
+## 🎯 CÓMO USAR
+
+### Paso 1: Ejecutar en PhpMyAdmin
+
+```
+1. Abre: http://localhost/phpmyadmin
+2. Selecciona BD: MercaditoFloresDB
+3. Pestaña: SQL
+4. Copia contenido de: database/insertar_datos.sql
+5. Pégalo y haz click: Ejecutar
+```
+
+### Paso 2: Acceder a la Aplicación
+
+```
+1. Abre: http://localhost/MercaditoFloresAppCompleta
+2. Usuario: admin
+3. Contraseña: admin123
+4. ¡Entra!
+```
+
+### Paso 3: Ver los Datos
+
+- 📊 Módulo Productos → 10 productos
+- 👥 Módulo Clientes → 10 clientes
+- 🏷️ Módulo Categorías → 10 categorías
+- 🚚 Módulo Proveedores → 10 proveedores
+- 💰 Módulo Ventas → 5 ventas
+- 📦 Módulo Compras → 5 compras
+
+---
+
+## ✨ CARACTERÍSTICAS DE LOS DATOS
+
+✅ **Nombres Realistas** - Personas y empresas de Costa Rica
+✅ **Email Válido** - Formato correcto de correos
+✅ **Teléfonos** - Formato consistente
+✅ **Ciudades Reales** - San José, Cartago, Heredia, etc.
+✅ **Precios Realistas** - Precios de tienda real
+✅ **Stock Disponible** - Cantidades variadas
+✅ **Relaciones Correctas** - Producto → Categoría, Venta → Cliente, etc.
+✅ **Fechas Realistas** - Noviembre 2024
+✅ **Datos Completos** - Todos los campos llenos
+✅ **Listo para Pruebas** - Puedes hacer CRUD inmediatamente
+
+---
+
+## 🎉 ¡LISTO!
+
+Ahora tienes:
+- ✅ 10 Categorías
+- ✅ 10 Productos
+- ✅ 10 Clientes
+- ✅ 10 Proveedores
+- ✅ 5 Ventas con 25 líneas
+- ✅ 5 Compras con 22 líneas
+
+**Próximo paso:** Ejecuta los SQL en PhpMyAdmin y accede a la aplicación.
+
+---
+
+Para más información, lee: `DATOS_EJEMPLO.md`

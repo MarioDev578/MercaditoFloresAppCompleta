@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2em;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .search-section {
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            display: flex;
+            gap: 1em;
+            align-items: flex-end;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 0.5em;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 0.5em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .btn-sm {
+            padding: 0.4em 0.8em;
+            font-size: 0.85em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1em;
+        }
+
+        @media (max-width: 600px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-box {
+                width: 95%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" class="active" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <h2>🏢 Gestión de Proveedores</h2>
+            
+            <!-- Estadísticas -->
+            <div class="stat-box">
+                <div class="stat-number" id="totalProveedores">0</div>
+                <div class="stat-label">Total de Proveedores</div>
+            </div>
+
+            <!-- Búsqueda y Botones -->
+            <div class="search-section">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar proveedor..." onkeyup="filtrarProveedores()">
+                <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Nuevo Proveedor</button>
+            </div>
+            
+            <!-- Tabla de Proveedores -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Empresa</th>
+                        <th>Contacto</th>
+                        <th>Teléfono</th>
+                        <th>Ciudad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProveedores">
+                    <tr><td colspan="6" style="text-align: center; padding: 2em;">⏳ Cargando proveedores...</td></tr>
+                </tbody>
+            </table>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Nuevo Proveedor</h2>
+            <form onsubmit="guardarProveedor(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre Empresa:</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Persona Contacto:</label>
+                        <input type="text" id="contacto" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" id="telefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Correo:</label>
+                        <input type="email" id="correo" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Ciudad:</label>
+                    <input type="text" id="ciudad">
+                </div>
+                
+                <div style="display: flex; gap: 1em; margin-top: 2em;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Guardar</button>
+                    <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script>
+        let proveedorEnEdicion = null;
+
+        // Inicialización
+        window.addEventListener('load', function() {
+            cargarProveedores();
+        });
+
+        // ========== CARGAR PROVEEDORES ==========
+        async function cargarProveedores() {
+            try {
+                const proveedores = await cargarDatos('../api/proveedores.php?action=listar');
+                actualizarTabla(proveedores);
+                actualizarEstadisticas(proveedores);
+            } catch (error) {
+                console.error('Error cargando proveedores:', error);
+                document.getElementById('tablaProveedores').innerHTML = 
+                    '<tr><td colspan="6" style="text-align: center; color: #dc3545;">Error al cargar proveedores</td></tr>';
+            }
+        }
+
+        // ========== ACTUALIZAR TABLA ==========
+        function actualizarTabla(proveedores) {
+            const tbody = document.getElementById('tablaProveedores');
+            
+            if (proveedores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2em;">No hay proveedores registrados</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = proveedores.map(p => `
+                <tr>
+                    <td>${p.id_proveedor}</td>
+                    <td><strong>${p.nombre_proveedor || '-'}</strong></td>
+                    <td>${p.persona_contacto || '-'}</td>
+                    <td>${p.telefono || '-'}</td>
+                    <td>${p.ciudad || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEditar(${p.id_proveedor})">✏️ Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarProveedor(${p.id_proveedor})">🗑️ Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== ACTUALIZAR ESTADÍSTICAS ==========
+        function actualizarEstadisticas(proveedores) {
+            document.getElementById('totalProveedores').textContent = proveedores.length;
+        }
+
+        // ========== FILTRAR PROVEEDORES ==========
+        async function filtrarProveedores() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase();
+            const proveedores = await cargarDatos('../api/proveedores.php?action=listar');
+            
+            const filtrados = proveedores.filter(p => 
+                p.nombre_proveedor.toLowerCase().includes(busqueda) ||
+                (p.persona_contacto && p.persona_contacto.toLowerCase().includes(busqueda)) ||
+                (p.ciudad && p.ciudad.toLowerCase().includes(busqueda))
+            );
+            
+            actualizarTabla(filtrados);
+        }
+
+        // ========== ABRIR MODAL NUEVO ==========
+        function abrirModalNuevo() {
+            proveedorEnEdicion = null;
+            document.getElementById('modalTitulo').textContent = 'Nuevo Proveedor';
+            limpiarFormulario();
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('nombre').focus();
+        }
+
+        // ========== ABRIR MODAL EDITAR ==========
+        async function abrirModalEditar(id) {
+            try {
+                const proveedores = await cargarDatos('../api/proveedores.php?action=listar');
+                const proveedor = proveedores.find(p => p.id_proveedor == id);
+                
+                if (!proveedor) {
+                    alert('Proveedor no encontrado');
+                    return;
+                }
+
+                proveedorEnEdicion = id;
+                document.getElementById('modalTitulo').textContent = 'Editar Proveedor';
+                document.getElementById('nombre').value = proveedor.nombre_proveedor || '';
+                document.getElementById('contacto').value = proveedor.persona_contacto || '';
+                document.getElementById('telefono').value = proveedor.telefono || '';
+                document.getElementById('correo').value = proveedor.correo || '';
+                document.getElementById('ciudad').value = proveedor.ciudad || '';
+                document.getElementById('modal').classList.add('show');
+                document.getElementById('nombre').focus();
+            } catch (error) {
+                alert('Error cargando proveedor: ' + error.message);
+            }
+        }
+
+        // ========== CERRAR MODAL ==========
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('show');
+            proveedorEnEdicion = null;
+        }
+
+        // ========== LIMPIAR FORMULARIO ==========
+        function limpiarFormulario() {
+            document.getElementById('nombre').value = '';
+            document.getElementById('contacto').value = '';
+            document.getElementById('telefono').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('ciudad').value = '';
+        }
+
+        // ========== GUARDAR PROVEEDOR ==========
+        async function guardarProveedor(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const contacto = document.getElementById('contacto').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const correo = document.getElementById('correo').value.trim();
+            const ciudad = document.getElementById('ciudad').value.trim();
+
+            if (!nombre || !contacto || !correo) {
+                alert('Por favor, completa los campos requeridos (empresa, contacto y correo)');
+                return;
+            }
+
+            const datos = {
+                nombre_proveedor: nombre,
+                persona_contacto: contacto,
+                telefono: telefono,
+                correo: correo,
+                ciudad: ciudad
+            };
+
+            try {
+                if (proveedorEnEdicion) {
+                    // Actualizar
+                    await hacerPeticion(`../api/proveedores.php?action=actualizar&id=${proveedorEnEdicion}`, 'POST', datos);
+                    alert('✅ Proveedor actualizado exitosamente');
+                } else {
+                    // Crear
+                    await hacerPeticion('../api/proveedores.php?action=crear', 'POST', datos);
+                    alert('✅ Proveedor creado exitosamente');
+                }
+                
+                cerrarModal();
+                cargarProveedores();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== ELIMINAR PROVEEDOR ==========
+        async function eliminarProveedor(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este proveedor?')) {
+                return;
+            }
+
+            try {
+                await hacerPeticion(`../api/proveedores.php?action=eliminar&id=${id}`, 'DELETE');
+                alert('✅ Proveedor eliminado exitosamente');
+                cargarProveedores();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

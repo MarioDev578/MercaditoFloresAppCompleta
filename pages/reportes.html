@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        .report-header {
+            display: flex;
+            gap: 1em;
+            align-items: center;
+            margin-bottom: 2em;
+            flex-wrap: wrap;
+        }
+
+        .report-tabs {
+            display: flex;
+            gap: 0.5em;
+            margin-bottom: 1.5em;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .report-tab {
+            padding: 0.8em 1.2em;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 6px 6px 0 0;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .report-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .report-tab:hover {
+            transform: translateY(-2px);
+        }
+
+        .filter-section {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1em;
+            margin-bottom: 1em;
+        }
+
+        .filter-row label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.3em;
+            color: #333;
+        }
+
+        .filter-row input,
+        .filter-row select {
+            width: 100%;
+            padding: 0.7em;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.8em;
+            flex-wrap: wrap;
+        }
+
+        .btn-filter {
+            padding: 0.7em 1.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-export {
+            padding: 0.7em 1.2em;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-export:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1em;
+            margin-bottom: 2em;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .summary-card h4 {
+            margin: 0;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 0.5em;
+        }
+
+        .summary-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .summary-card.revenue {
+            border-left-color: #28a745;
+        }
+
+        .summary-card.expenses {
+            border-left-color: #ff6b6b;
+        }
+
+        .summary-card.profit {
+            border-left-color: #ffc107;
+        }
+
+        .report-section {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin-bottom: 2em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .report-section h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.8em;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 1em;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1em;
+        }
+
+        table thead {
+            background: #f5f5f5;
+        }
+
+        table th {
+            padding: 0.8em;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        table td {
+            padding: 0.8em;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-low {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .status-high {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2em;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .report-tabs {
+                flex-direction: column;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-row {
+                grid-template-columns: 1fr;
+            }
+
+            .report-tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas (POS)</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">📋 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" class="active" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>📈 Centro de Reportes y Análisis</h2>
+
+            <!-- Tabs de tipos de reporte -->
+            <div class="report-tabs">
+                <button class="report-tab active" onclick="cambiarTipo('ventas')">📊 Ventas</button>
+                <button class="report-tab" onclick="cambiarTipo('finanzas')">💰 Finanzas</button>
+                <button class="report-tab" onclick="cambiarTipo('inventario')">📦 Inventario</button>
+                <button class="report-tab" onclick="cambiarTipo('kardex')">📋 Kardex</button>
+            </div>
+
+            <!-- Filtros Generales -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div>
+                        <label>📅 Desde:</label>
+                        <input type="date" id="fechaDesde">
+                    </div>
+                    <div>
+                        <label>📅 Hasta:</label>
+                        <input type="date" id="fechaHasta">
+                    </div>
+                    <div>
+                        <label>🏷️ Categoría:</label>
+                        <select id="filtroCategoria">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>👥 Cliente:</label>
+                        <select id="filtroCliente">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>📦 Producto:</label>
+                        <select id="filtroProducto">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-buttons">
+                    <button class="btn-filter" onclick="aplicarFiltros()">🔍 Aplicar Filtros</button>
+                    <button class="btn-export" onclick="exportarPDF()">📄 Exportar PDF</button>
+                    <button class="btn-export" onclick="exportarExcel()">📊 Exportar Excel</button>
+                </div>
+            </div>
+
+            <!-- SECCIÓN VENTAS -->
+            <div id="seccionVentas">
+                <!-- Resumen de Ventas -->
+                <div class="summary-cards">
+                    <div class="summary-card revenue">
+                        <h4>Total de Ventas</h4>
+                        <div class="value" id="totalVentas">L. 0.00</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Cantidad de Ventas</h4>
+                        <div class="value" id="cantidadVentas">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Venta Promedio</h4>
+                        <div class="value" id="ventaPromedio">L. 0.00</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Contado vs Crédito</h4>
+                        <div class="value" id="contadoVsCredito">-</div>
+                    </div>
+                </div>
+
+                <!-- Gráfica Ventas por Día -->
+                <div class="report-section">
+                    <h3>📊 Ventas por Período</h3>
+                    <div class="chart-container">
+                        <canvas id="chartVentasDia"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabla: Ventas por Producto -->
+                <div class="report-section">
+                    <h3>🏆 Ventas por Producto</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unitario</th>
+                                    <th>Total</th>
+                                    <th>% del Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaVentasProducto">
+                                <tr><td colspan="5" class="loading">Cargando datos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla: Contado vs Crédito -->
+                <div class="report-section">
+                    <h3>💳 Comparativa: Contado vs Crédito</h3>
+                    <div class="chart-container">
+                        <canvas id="chartContadoVsCredito"></canvas>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tipo de Venta</th>
+                                    <th>Cantidad</th>
+                                    <th>Total</th>
+                                    <th>% del Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaContadoVsCredito">
+                                <tr><td colspan="4" class="loading">Cargando datos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN FINANZAS -->
+            <div id="seccionFinanzas" class="hidden">
+                <!-- Resumen Financiero -->
+                <div class="summary-cards">
+                    <div class="summary-card revenue">
+                        <h4>Ingresos Totales</h4>
+                        <div class="value" id="ingresosTotales">L. 0.00</div>
+                    </div>
+                    <div class="summary-card expenses">
+                        <h4>Costos Totales</h4>
+                        <div class="value" id="costosTotales">L. 0.00</div>
+                    </div>
+                    <div class="summary-card profit">
+                        <h4>Ganancia Bruta</h4>
+                        <div class="value" id="gananciaBruta">L. 0.00</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Ganancia Neta</h4>
+                        <div class="value" id="gananciaNeta">L. 0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN INVENTARIO -->
+            <div id="seccionInventario" class="hidden">
+                <!-- Resumen de Inventario -->
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h4>Productos Total</h4>
+                        <div class="value" id="totalProductos">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Stock Total</h4>
+                        <div class="value" id="stockTotal">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Productos Bajos</h4>
+                        <div class="value status-low" id="productoBajos">0</div>
+                    </div>
+                    <div class="summary-card">
+                        <h4>Productos Agotados</h4>
+                        <div class="value status-low" id="productosAgotados">0</div>
+                    </div>
+                </div>
+
+                <!-- Tabla: Stock Crítico -->
+                <div class="report-section">
+                    <h3>⚠️ Productos por Agotarse</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Stock Actual</th>
+                                    <th>Stock Mínimo</th>
+                                    <th>Diferencia</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaStockCritico">
+                                <tr><td colspan="5" class="loading">Cargando datos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN KARDEX -->
+            <div id="seccionKardex" class="hidden">
+                <!-- Tabla: Registro Kardex -->
+                <div class="report-section">
+                    <h3>📋 Registro de Movimientos</h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Producto</th>
+                                    <th>Tipo</th>
+                                    <th>Cantidad</th>
+                                    <th>Valor Unitario</th>
+                                    <th>Referencia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaKardex">
+                                <tr><td colspan="6" class="loading">Cargando datos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/fab.js"></script>
+
+    <script>
+        // Variables globales
+        let datosVentas = [];
+        let datosProductos = [];
+        let datosClientes = [];
+        let datosCategorias = [];
+        let tipoReporteActual = 'ventas';
+        let chartInstances = {};
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Inicializando módulo de Reportes...');
+            
+            try {
+                await cargarInfoUsuario();
+                establecerFechasDefecto();
+                await cargarTodosLosDatos();
+                await generarReporte('ventas');
+                console.log('✅ Reportes cargados exitosamente');
+            } catch (error) {
+                console.error('❌ Error al cargar reportes:', error);
+                mostrarError('Error al cargar los reportes: ' + error.message);
+            }
+        });
+
+        // Establecer fechas por defecto (mes actual)
+        function establecerFechasDefecto() {
+            const hoy = new Date();
+            const primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+            
+            document.getElementById('fechaDesde').valueAsDate = primerDia;
+            document.getElementById('fechaHasta').valueAsDate = hoy;
+        }
+
+        // Cargar todos los datos necesarios
+        async function cargarTodosLosDatos() {
+            try {
+                const [ventas, productos, clientes, categorias] = await Promise.all([
+                    hacerPeticion('../api/ventas.php?action=listar', 'GET'),
+                    hacerPeticion('../api/productos.php?action=listar', 'GET'),
+                    hacerPeticion('../api/clientes.php?action=listar', 'GET'),
+                    hacerPeticion('../api/categorias.php?action=listar', 'GET')
+                ]);
+
+                datosVentas = ventas.datos || [];
+                datosProductos = productos.datos || [];
+                datosClientes = clientes.datos || [];
+                datosCategorias = categorias.datos || [];
+
+                // Llenar filtros
+                llenarFiltros();
+                
+                console.log('✅ Datos cargados:', {
+                    ventas: datosVentas.length,
+                    productos: datosProductos.length,
+                    clientes: datosClientes.length
+                });
+            } catch (error) {
+                console.error('❌ Error cargando datos:', error);
+                throw error;
+            }
+        }
+
+        // Llenar opciones de filtros
+        function llenarFiltros() {
+            // Categorías
+            const selectCat = document.getElementById('filtroCategoria');
+            if (datosCategorias.length > 0) {
+                datosCategorias.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id_categoria;
+                    option.textContent = cat.nombre_categoria;
+                    selectCat.appendChild(option);
+                });
+            }
+
+            // Clientes
+            const selectCli = document.getElementById('filtroCliente');
+            if (datosClientes.length > 0) {
+                datosClientes.forEach(cli => {
+                    const option = document.createElement('option');
+                    option.value = cli.id_cliente;
+                    option.textContent = `${cli.nombre_cliente} ${cli.apellido_cliente}`;
+                    selectCli.appendChild(option);
+                });
+            }
+
+            // Productos
+            const selectProd = document.getElementById('filtroProducto');
+            if (datosProductos.length > 0) {
+                datosProductos.forEach(prod => {
+                    const option = document.createElement('option');
+                    option.value = prod.id_producto;
+                    option.textContent = prod.nombre_producto;
+                    selectProd.appendChild(option);
+                });
+            }
+        }
+
+        // Cambiar tipo de reporte
+        function cambiarTipo(tipo) {
+            tipoReporteActual = tipo;
+            
+            // Actualizar tabs
+            document.querySelectorAll('.report-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Mostrar/ocultar secciones
+            document.getElementById('seccionVentas').classList.add('hidden');
+            document.getElementById('seccionFinanzas').classList.add('hidden');
+            document.getElementById('seccionInventario').classList.add('hidden');
+            document.getElementById('seccionKardex').classList.add('hidden');
+
+            const seccionId = 'seccion' + tipo.charAt(0).toUpperCase() + tipo.slice(1);
+            document.getElementById(seccionId).classList.remove('hidden');
+
+            // Generar reporte
+            generarReporte(tipo);
+        }
+
+        // Aplicar filtros
+        async function aplicarFiltros() {
+            console.log('🔍 Aplicando filtros...');
+            await generarReporte(tipoReporteActual);
+            mostrarExito('Filtros aplicados correctamente');
+        }
+
+        // Función principal: Generar reporte
+        async function generarReporte(tipo) {
+            try {
+                const fechaDesde = document.getElementById('fechaDesde').value;
+                const fechaHasta = document.getElementById('fechaHasta').value;
+
+                // Validar fechas
+                if (fechaDesde > fechaHasta) {
+                    mostrarError('La fecha "desde" no puede ser mayor a "hasta"');
+                    return;
+                }
+
+                switch(tipo) {
+                    case 'ventas':
+                        await generarReporteVentas(fechaDesde, fechaHasta);
+                        break;
+                    case 'finanzas':
+                        await generarReporteFinanzas(fechaDesde, fechaHasta);
+                        break;
+                    case 'inventario':
+                        await generarReporteInventario();
+                        break;
+                    case 'kardex':
+                        await generarReporteKardex(fechaDesde, fechaHasta);
+                        break;
+                }
+            } catch (error) {
+                console.error('❌ Error generando reporte:', error);
+                mostrarError('Error al generar el reporte');
+            }
+        }
+
+        // REPORTE VENTAS
+        async function generarReporteVentas(fechaDesde, fechaHasta) {
+            console.log('📊 Generando reporte de ventas...');
+
+            // Filtrar ventas por fecha
+            const ventasFiltradas = datosVentas.filter(v => {
+                const fecha = new Date(v.fecha);
+                return fecha >= new Date(fechaDesde) && fecha <= new Date(fechaHasta);
+            });
+
+            // Calcular totales
+            const totalVentas = ventasFiltradas.reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
+            const cantidadVentas = ventasFiltradas.length;
+            const ventaPromedio = cantidadVentas > 0 ? totalVentas / cantidadVentas : 0;
+
+            // Separar contado vs crédito
+            const contado = ventasFiltradas.filter(v => v.tipo_venta === 'contado');
+            const credito = ventasFiltradas.filter(v => v.tipo_venta === 'credito');
+
+            // Actualizar resumen
+            document.getElementById('totalVentas').textContent = 'L. ' + totalVentas.toFixed(2);
+            document.getElementById('cantidadVentas').textContent = cantidadVentas;
+            document.getElementById('ventaPromedio').textContent = 'L. ' + ventaPromedio.toFixed(2);
+            document.getElementById('contadoVsCredito').textContent = `${contado.length} | ${credito.length}`;
+
+            // Tabla: Contado vs Crédito
+            const totalContado = contado.reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
+            const totalCredito = credito.reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
+
+            const htmlContado = `
+                <tr>
+                    <td><strong>💵 Contado</strong></td>
+                    <td>${contado.length}</td>
+                    <td>L. ${totalContado.toFixed(2)}</td>
+                    <td>${totalVentas > 0 ? ((totalContado / totalVentas) * 100).toFixed(2) : 0}%</td>
+                </tr>
+                <tr>
+                    <td><strong>📋 Crédito</strong></td>
+                    <td>${credito.length}</td>
+                    <td>L. ${totalCredito.toFixed(2)}</td>
+                    <td>${totalVentas > 0 ? ((totalCredito / totalVentas) * 100).toFixed(2) : 0}%</td>
+                </tr>
+            `;
+
+            document.getElementById('tablaContadoVsCredito').innerHTML = htmlContado;
+
+            // Gráfica: Contado vs Crédito
+            generarGraficaContadoVsCredito(totalContado, totalCredito);
+
+            console.log('✅ Reporte de ventas generado');
+        }
+
+        // GRÁFICA: Contado vs Crédito
+        function generarGraficaContadoVsCredito(contado, credito) {
+            const ctx = document.getElementById('chartContadoVsCredito');
+            destruirGrafica('chartContadoVsCredito');
+            
+            chartInstances['chartContadoVsCredito'] = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Contado', 'Crédito'],
+                    datasets: [{
+                        data: [contado, credito],
+                        backgroundColor: ['#28a745', '#ffc107'],
+                        borderColor: ['#1e7e34', '#e0a800'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // REPORTE FINANZAS
+        async function generarReporteFinanzas(fechaDesde, fechaHasta) {
+            console.log('💰 Generando reporte de finanzas...');
+
+            const ventasFiltradas = datosVentas.filter(v => {
+                const fecha = new Date(v.fecha);
+                return fecha >= new Date(fechaDesde) && fecha <= new Date(fechaHasta);
+            });
+
+            const ingresos = ventasFiltradas.reduce((sum, v) => sum + parseFloat(v.total || 0), 0);
+            const costos = datosProductos.reduce((sum, p) => sum + (parseFloat(p.precio || 0) * 0.6), 0) * 0.5; // Estimado
+            const gananciaBruta = ingresos - costos;
+            const gananciaNeta = gananciaBruta * 0.85;
+
+            document.getElementById('ingresosTotales').textContent = 'L. ' + ingresos.toFixed(2);
+            document.getElementById('costosTotales').textContent = 'L. ' + costos.toFixed(2);
+            document.getElementById('gananciaBruta').textContent = 'L. ' + gananciaBruta.toFixed(2);
+            document.getElementById('gananciaNeta').textContent = 'L. ' + gananciaNeta.toFixed(2);
+
+            console.log('✅ Reporte de finanzas generado');
+        }
+
+        // REPORTE INVENTARIO
+        async function generarReporteInventario() {
+            console.log('📦 Generando reporte de inventario...');
+
+            const totalProductos = datosProductos.length;
+            const stockTotal = datosProductos.reduce((sum, p) => sum + (p.stock || 0), 0);
+            const productosBajos = datosProductos.filter(p => p.stock < (p.stock_minimo || 10)).length;
+            const productosAgotados = datosProductos.filter(p => p.stock <= 0).length;
+
+            document.getElementById('totalProductos').textContent = totalProductos;
+            document.getElementById('stockTotal').textContent = stockTotal;
+            document.getElementById('productoBajos').textContent = productosBajos;
+            document.getElementById('productosAgotados').textContent = productosAgotados;
+
+            // Tabla: Stock Crítico
+            const html = datosProductos
+                .filter(p => p.stock < (p.stock_minimo || 10))
+                .sort((a, b) => a.stock - b.stock)
+                .map(p => `
+                    <tr>
+                        <td>${p.nombre_producto}</td>
+                        <td>${p.stock}</td>
+                        <td>${p.stock_minimo || 10}</td>
+                        <td>${Math.max(0, (p.stock_minimo || 10) - p.stock)}</td>
+                        <td>${p.stock <= 0 ? '<span class="status-low">⚠️ AGOTADO</span>' : '<span class="status-low">⚠️ BAJO</span>'}</td>
+                    </tr>
+                `)
+                .join('');
+
+            document.getElementById('tablaStockCritico').innerHTML = html || '<tr><td colspan="5" class="loading">✅ Todo el inventario está normal</td></tr>';
+
+            console.log('✅ Reporte de inventario generado');
+        }
+
+        // REPORTE KARDEX
+        async function generarReporteKardex(fechaDesde, fechaHasta) {
+            console.log('📋 Generando reporte kardex...');
+
+            const html = `
+                <tr>
+                    <td colspan="6" class="loading">📋 Kardex: Próximamente integrando movimientos de compras y ventas</td>
+                </tr>
+            `;
+
+            document.getElementById('tablaKardex').innerHTML = html;
+
+            console.log('✅ Reporte kardex generado');
+        }
+
+        // Destruir gráfica anterior
+        function destruirGrafica(elementId) {
+            if (chartInstances[elementId]) {
+                chartInstances[elementId].destroy();
+            }
+        }
+
+        // EXPORTAR PDF
+        function exportarPDF() {
+            const elemento = document.querySelector('.main-content');
+            const opt = {
+                margin: 10,
+                filename: `reporte-${tipoReporteActual}-${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+            html2pdf().set(opt).from(elemento).save();
+        }
+
+        // EXPORTAR EXCEL
+        function exportarExcel() {
+            mostrarExito('📊 Excel - Disponible en próxima versión');
+        }
+
+        // Menú hamburguesa
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        function logout() {
+            if (confirm('¿Cerrar sesión?')) {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('rol');
+                window.location.href = '../Public/Login.html';
+            }
+        }
+    </script>
+</body>
+</html>

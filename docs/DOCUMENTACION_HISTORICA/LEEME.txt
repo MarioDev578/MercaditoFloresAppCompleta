@@ -1,0 +1,26 @@
+# ÍNDICE - Documentación Histórica Archivada
+
+Este directorio contiene 45 archivos históricos de desarrollo.
+
+## Archivos Archivados
+
+Documentación de desarrollo, implementación de códigos de barras, guías, checklists y resúmenes.
+
+### Categorías
+- Guías de códigos de barras (8 archivos)
+- Implementaciones (3 archivos)
+- Resúmenes (7 archivos)
+- Checklists (4 archivos)
+- Datos de ejemplo (3 archivos)
+- Configuración y rutas (2 archivos)
+- Índices y referencias (3 archivos)
+- Inicios rápidos (3 archivos)
+- README adicionales (2 archivos)
+- Verificaciones (3 archivos)
+
+## Nota
+
+Para documentación activa, consultar:
+- /docs/manual_tecnico.md
+- /docs/manual_usuario.md
+- /docs/requisitos.md

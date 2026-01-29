@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2em;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .search-section {
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            display: flex;
+            gap: 1em;
+            align-items: flex-end;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 0.5em;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 0.5em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .btn-sm {
+            padding: 0.4em 0.8em;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 600px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-box {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" class="active" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>🏷️ Gestión de Categorías</h2>
+
+            <!-- Estadísticas -->
+            <div class="stat-box">
+                <div class="stat-number" id="totalCategorias">0</div>
+                <div class="stat-label">Total de Categorías</div>
+            </div>
+
+            <!-- Búsqueda y Botones -->
+            <div class="search-section">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar categoría..." onkeyup="filtrarCategorias()">
+                <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Nueva Categoría</button>
+            </div>
+
+            <!-- Tabla de Categorías -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Descripción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaCategorias">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2em;">
+                            ⏳ Cargando categorías...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal para Crear/Editar -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Nueva Categoría</h2>
+
+            <form onsubmit="guardarCategoria(event)">
+                <div class="form-group">
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripción:</label>
+                    <textarea id="descripcion" rows="4"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 1em; margin-top: 2em;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Guardar</button>
+                    <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script>
+        let categoriaEnEdicion = null;
+
+        // Inicialización
+        window.addEventListener('load', function() {
+            cargarCategorias();
+        });
+
+        // ========== CARGAR CATEGORÍAS ==========
+        async function cargarCategorias() {
+            try {
+                const categorias = await cargarDatos('../api/categorias.php?action=listar');
+                actualizarTabla(categorias);
+                actualizarEstadisticas(categorias);
+            } catch (error) {
+                console.error('Error cargando categorías:', error);
+                document.getElementById('tablaCategorias').innerHTML = 
+                    '<tr><td colspan="4" style="text-align: center; color: #dc3545;">Error al cargar categorías</td></tr>';
+            }
+        }
+
+        // ========== ACTUALIZAR TABLA ==========
+        function actualizarTabla(categorias) {
+            const tbody = document.getElementById('tablaCategorias');
+            
+            if (categorias.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2em;">No hay categorías registradas</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = categorias.map(c => `
+                <tr>
+                    <td>${c.id_categoria}</td>
+                    <td><strong>${c.nombre_categoria}</strong></td>
+                    <td>${c.descripcion_categoria || 'Sin descripción'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEditar(${c.id_categoria})">✏️ Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarCategoria(${c.id_categoria})">🗑️ Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== ACTUALIZAR ESTADÍSTICAS ==========
+        function actualizarEstadisticas(categorias) {
+            document.getElementById('totalCategorias').textContent = categorias.length;
+        }
+
+        // ========== FILTRAR CATEGORÍAS ==========
+        async function filtrarCategorias() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase();
+            const categorias = await cargarDatos('../api/categorias.php?action=listar');
+            
+            const filtrados = categorias.filter(c => 
+                c.nombre_categoria.toLowerCase().includes(busqueda) ||
+                (c.descripcion_categoria && c.descripcion_categoria.toLowerCase().includes(busqueda))
+            );
+            
+            actualizarTabla(filtrados);
+        }
+
+        // ========== ABRIR MODAL NUEVO ==========
+        function abrirModalNuevo() {
+            categoriaEnEdicion = null;
+            document.getElementById('modalTitulo').textContent = 'Nueva Categoría';
+            document.getElementById('nombre').value = '';
+            document.getElementById('descripcion').value = '';
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('nombre').focus();
+        }
+
+        // ========== ABRIR MODAL EDITAR ==========
+        async function abrirModalEditar(id) {
+            try {
+                const categorias = await cargarDatos('../api/categorias.php?action=listar');
+                const categoria = categorias.find(c => c.id_categoria == id);
+                
+                if (!categoria) {
+                    alert('Categoría no encontrada');
+                    return;
+                }
+
+                categoriaEnEdicion = id;
+                document.getElementById('modalTitulo').textContent = 'Editar Categoría';
+                document.getElementById('nombre').value = categoria.nombre_categoria;
+                document.getElementById('descripcion').value = categoria.descripcion_categoria || '';
+                document.getElementById('modal').classList.add('show');
+                document.getElementById('nombre').focus();
+            } catch (error) {
+                alert('Error cargando categoría: ' + error.message);
+            }
+        }
+
+        // ========== CERRAR MODAL ==========
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('show');
+            categoriaEnEdicion = null;
+        }
+
+        // ========== GUARDAR CATEGORÍA ==========
+        async function guardarCategoria(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const descripcion = document.getElementById('descripcion').value.trim();
+
+            if (!nombre) {
+                alert('Por favor, ingresa el nombre de la categoría');
+                return;
+            }
+
+            const datos = {
+                nombre_categoria: nombre,
+                descripcion_categoria: descripcion
+            };
+
+            try {
+                if (categoriaEnEdicion) {
+                    // Actualizar
+                    await hacerPeticion(`../api/categorias.php?action=actualizar&id=${categoriaEnEdicion}`, 'POST', datos);
+                    alert('✅ Categoría actualizada exitosamente');
+                } else {
+                    // Crear
+                    await hacerPeticion('../api/categorias.php?action=crear', 'POST', datos);
+                    alert('✅ Categoría creada exitosamente');
+                }
+                
+                cerrarModal();
+                cargarCategorias();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== ELIMINAR CATEGORÍA ==========
+        async function eliminarCategoria(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta categoría?')) {
+                return;
+            }
+
+            try {
+                await hacerPeticion(`../api/categorias.php?action=eliminar&id=${id}`, 'DELETE');
+                alert('✅ Categoría eliminada exitosamente');
+                cargarCategorias();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

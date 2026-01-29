@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Compras Modal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-result {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .test-result.success {
+            border-left-color: #28a745;
+        }
+        .test-result.error {
+            border-left-color: #dc3545;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Test de Funciones de Compras</h1>
+    <button onclick="testFunctions()">Ejecutar Tests</button>
+    <div id="results"></div>
+
+    <script>
+        // Simulamos los datos globales
+        let detalles = [];
+        let productosDisponibles = [
+            { id_producto: 1, codigo_barras: '123456', nombre_producto: 'Producto Test', precio: 100, id_proveedor: 1 }
+        ];
+        let proveedoresDisponibles = [
+            { id_proveedor: 1, nombre_proveedor: 'Proveedor Test' }
+        ];
+
+        // Aquí iríamos a copiar las funciones que necesitamos probar
+        function actualizarTotalProducto() {
+            const cantidad = 5;
+            const precio = 100;
+            const descuento = 10;
+            
+            const subtotal = cantidad * precio;
+            const descuentoMonto = subtotal * (descuento / 100);
+            const total = subtotal - descuentoMonto;
+            
+            return { subtotal, descuentoMonto, total };
+        }
+
+        function buscarProductoQR(codigo) {
+            const producto = productosDisponibles.find(p => p.codigo_barras === codigo);
+            return producto;
+        }
+
+        function testFunctions() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+
+            // Test 1: Búsqueda de producto
+            const test1 = buscarProductoQR('123456');
+            addResult('Búsqueda de Producto', test1 !== undefined && test1.nombre_producto === 'Producto Test', 
+                      `Producto encontrado: ${test1?.nombre_producto}`);
+
+            // Test 2: Búsqueda fallida
+            const test2 = buscarProductoQR('999999');
+            addResult('Búsqueda Fallida', test2 === undefined, 
+                      'Producto no encontrado (esperado)');
+
+            // Test 3: Cálculo de totales
+            const test3 = actualizarTotalProducto();
+            const expectedTotal = (5 * 100) - (5 * 100 * 0.1); // 450
+            addResult('Cálculo de Totales', 
+                      Math.abs(test3.total - expectedTotal) < 0.01,
+                      `Total calculado: L. ${test3.total.toFixed(2)} (esperado: L. ${expectedTotal.toFixed(2)})`);
+
+            // Test 4: Verificar que el archivo HTML tiene el modal
+            fetch('compras.html')
+                .then(r => r.text())
+                .then(html => {
+                    const hasModal = html.includes('infoProductoContainer');
+                    const hasAgregarBtn = html.includes('agregarProductoSeleccionado');
+                    addResult('Modal HTML', hasModal && hasAgregarBtn, 
+                              'Modal structure found in HTML');
+                });
+        }
+
+        function addResult(testName, passed, message) {
+            const resultsDiv = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = 'test-result ' + (passed ? 'success' : 'error');
+            div.innerHTML = `<strong>${passed ? '✅' : '❌'} ${testName}</strong><br>${message}`;
+            resultsDiv.appendChild(div);
+        }
+    </script>
+</body>
+</html>

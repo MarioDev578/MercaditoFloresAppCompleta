@@ -1,0 +1,209 @@
+╔════════════════════════════════════════════════════════════════════╗
+║                                                                    ║
+║          SISTEMA DE CÓDIGOS DE BARRA - MANUAL RÁPIDO              ║
+║                     Mercadito Flores                              ║
+║                                                                    ║
+╚════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════
+📋 DESCRIPCIÓN GENERAL
+═══════════════════════════════════════════════════════════════════════
+
+El sistema de códigos de barra es MANUAL, no automático.
+
+✅ Tú ingresas los códigos de barra que ya tienes de tus productos
+✅ Los códigos se pueden buscar fácilmente
+✅ Los códigos se integran con el sistema de ventas
+
+
+═══════════════════════════════════════════════════════════════════════
+🛠️ ¿CÓMO AGREGAR UN CÓDIGO DE BARRA?
+═══════════════════════════════════════════════════════════════════════
+
+OPCIÓN 1: Al crear un nuevo producto
+─────────────────────────────────────
+1. Ve a "Productos" en el menú
+2. Haz clic en "➕ Nuevo Producto"
+3. Completa los datos:
+   • Nombre: Tu producto
+   • Categoría: La categoría del producto
+   • Precio: Precio del producto
+   • Stock: Cantidad
+   • Stock Mínimo: Cuándo alertar (ej: 10)
+4. Baja hasta "🏷️ Código de Barra"
+5. Ingresa tu código (8-13 dígitos)
+6. Haz clic en "Guardar"
+
+OPCIÓN 2: Editando un producto existente
+─────────────────────────────────────────
+1. Ve a "Productos" en el menú
+2. En la tabla, busca tu producto
+3. Haz clic en "✏️ Editar"
+4. Baja hasta "🏷️ Código de Barra"
+5. Ingresa tu código (8-13 dígitos)
+6. Haz clic en "Guardar"
+
+✨ IMPORTANTE:
+   • Los códigos deben tener entre 8 y 13 dígitos
+   • Solo números (sin letras, espacios o caracteres especiales)
+   • Ejemplo válido: 5901234123457
+
+
+═══════════════════════════════════════════════════════════════════════
+🔍 ¿CÓMO BUSCAR UN CÓDIGO DE BARRA?
+═══════════════════════════════════════════════════════════════════════
+
+1. Ve a "Productos" en el menú
+2. Haz clic en el botón "🏷️ Códigos"
+3. Se abre un modal de búsqueda
+4. Ingresa el código de barra que buscas
+5. El sistema te mostrará:
+   ✓ ID del producto
+   ✓ Nombre
+   ✓ Categoría
+   ✓ Precio
+   ✓ Stock disponible
+   ✓ Vista previa del código
+6. Puedes hacer clic en "✏️ Editar Producto" para modificarlo
+
+
+═══════════════════════════════════════════════════════════════════════
+📱 ¿CÓMO USAR EN VENTAS CON SCANNER?
+═══════════════════════════════════════════════════════════════════════
+
+1. Ve a "Ventas" en el menú
+2. Se abre la interfaz de ventas
+3. Enfoca el campo "📱 Scanner de Código de Barra"
+4. Usa tu scanner para capturar códigos
+5. El sistema AUTOMÁTICAMENTE:
+   ✓ Valida el código
+   ✓ Busca el producto
+   ✓ Lo agrega al carrito
+   ✓ Si repites el código, aumenta la cantidad
+
+EDITAR CANTIDADES:
+─────────────────
+• En el carrito, puedes editar la cantidad haciendo clic en el número
+• O eliminar productos haciendo clic en "❌"
+
+FINALIZAR VENTA:
+────────────────
+• El total se calcula automáticamente
+• Haz clic en "💾 Guardar Venta" para completar
+• O "🔄 Limpiar Carrito" para empezar de nuevo
+
+
+═══════════════════════════════════════════════════════════════════════
+⚠️ ERRORES COMUNES Y SOLUCIONES
+═══════════════════════════════════════════════════════════════════════
+
+PROBLEMA: "❌ Código inválido"
+CAUSA: El código no tiene 8-13 dígitos o tiene letras/caracteres
+SOLUCIÓN: Verifica que el código sea numérico y tenga entre 8-13 dígitos
+
+PROBLEMA: "❌ Código no encontrado"
+CAUSA: El código no existe en la base de datos
+SOLUCIÓN: Verifica que hayas ingresado el código correcto
+
+PROBLEMA: El scanner no funciona
+CAUSA: El scanner podría estar apagado o no configurado
+SOLUCIÓN: 
+• Verifica que el scanner esté encendido
+• Intenta presionar el botón de escaneo nuevamente
+• Prueba ingresando manualmente los dígitos
+
+PROBLEMA: El código se agrega dos veces
+CAUSA: Es el comportamiento normal - si escaneas dos veces, aumenta la cantidad
+SOLUCIÓN: Intencional - diseñado para agilizar ventas
+
+
+═══════════════════════════════════════════════════════════════════════
+📊 VALIDACIÓN DE CÓDIGOS
+═══════════════════════════════════════════════════════════════════════
+
+El sistema acepta estos formatos:
+─────────────────────────────────
+
+✓ 8-13 dígitos numéricos
+  • Ejemplos válidos:
+    - 12345678 (8 dígitos)
+    - 5901234123457 (13 dígitos - EAN13)
+    - 590123412345 (12 dígitos)
+
+✗ NO acepta:
+  • Menos de 8 dígitos: 1234567
+  • Más de 13 dígitos: 12345678901234
+  • Letras: ABC1234567
+  • Espacios: 123 456 789
+  • Caracteres especiales: 123-456-789
+
+
+═══════════════════════════════════════════════════════════════════════
+💡 TIPS Y TRUCOS
+═══════════════════════════════════════════════════════════════════════
+
+TIP 1: Organizadores rápido
+───────────────────────────
+Usa códigos del mismo formato (todos de 12 o 13 dígitos) para evitar confusiones
+
+TIP 2: Búsqueda mientras vendes
+──────────────────────────────
+Si no recuerdas un código, abre "🏷️ Códigos" sin cerrar ventas
+
+TIP 3: Carrito inteligente
+────────────────────────────
+• Si escaneas un producto dos veces, automáticamente aumenta cantidad
+• Si necesitas 5 unidades, puedes escanear 5 veces (o editar manualmente)
+
+TIP 4: Edición rápida
+──────────────────────
+Desde la búsqueda de códigos puedes editar el producto directamente
+sin ir a la tabla de productos
+
+TIP 5: Validación automática
+─────────────────────────────
+El sistema solo aceptará códigos que existan en la base de datos
+No perderás tiempo con códigos incorrectos
+
+
+═══════════════════════════════════════════════════════════════════════
+🔐 SEGURIDAD Y DATOS
+═══════════════════════════════════════════════════════════════════════
+
+✓ Los códigos se almacenan en la base de datos
+✓ Cada código debe ser ÚNICO por producto
+✓ Los datos se validan en el servidor (no solo en el navegador)
+✓ No hay duplicados de códigos permitidos
+✓ Todos los cambios se guardan automáticamente
+
+
+═══════════════════════════════════════════════════════════════════════
+📞 SOPORTE
+═══════════════════════════════════════════════════════════════════════
+
+Si tienes problemas:
+
+1. Verifica la consola del navegador (F12) para ver errores
+2. Asegúrate de que la base de datos esté conectada
+3. Verifica que los códigos cumplan el formato
+4. Intenta refrescar la página (Ctrl+R)
+5. Cierra y reabre el navegador si algo no funciona
+
+
+═══════════════════════════════════════════════════════════════════════
+📅 CHANGELOG - ÚLTIMAS CAMBIOS
+═══════════════════════════════════════════════════════════════════════
+
+✅ Versión 2.0 - Sistema Manual de Códigos
+   • Eliminada generación automática de códigos
+   • Ahora ingresas manualmente tus códigos
+   • Búsqueda simplificada y rápida
+   • Integración perfecta con scanner de ventas
+   • Validación mejorada de códigos
+   • API actualizada para manejar códigos
+
+
+═══════════════════════════════════════════════════════════════════════
+¡Listo! 🎉 Tu sistema de códigos de barra está completamente configurado
+y listo para usar. ¡A vender rápido!
+═══════════════════════════════════════════════════════════════════════

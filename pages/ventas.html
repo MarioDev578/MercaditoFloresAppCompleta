@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <style>
+        /* ESTILOS POS INTEGRADOS CON LA APP */
+        
+        /* CARRITO EN NAVBAR */
+        .cart-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            margin-right: 1em;
+        }
+
+        .cart-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+            transform: scale(1.05);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(255, 107, 107, 0.4);
+        }
+
+        .main-content {
+            padding: 1.5em;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .main-content > h2 {
+            margin-bottom: 1em;
+            color: #333;
+        }
+
+        /* POS LAYOUT */
+        .pos-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5em;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .pos-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+            overflow: hidden;
+            background: white;
+            border-radius: 8px;
+            padding: 1em;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .scanner-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .scanner-box input {
+            width: 100%;
+            padding: 0.8em;
+            font-size: 1em;
+            border: 2px solid white;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .scanner-box input:focus {
+            outline: none;
+            background: #f0f0f0;
+            border-color: #ffeb3b;
+        }
+
+        .scanner-status {
+            margin-top: 0.5em;
+            padding: 0.5em 0.8em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .scanner-status.error {
+            background: rgba(255,100,100,0.3);
+            color: #ffcccc;
+        }
+
+        /* PRODUCTOS GRID */
+        .products-section {
+            flex: 1;
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .products-search {
+            margin-bottom: 1em;
+            padding-bottom: 1em;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .products-search input {
+            width: 100%;
+            padding: 0.7em;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 0.8em;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            align-content: start;
+        }
+
+        .product-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border: 2px solid transparent;
+            padding: 0.8em;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4em;
+            height: 160px;
+            justify-content: flex-start;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .product-card .name {
+            font-weight: bold;
+            font-size: 0.75em;
+            color: #333;
+            word-wrap: break-word;
+            line-height: 1.2;
+            flex: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-card .price {
+            color: #28a745;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .product-card .stock {
+            font-size: 0.65em;
+            color: #999;
+        }
+
+        .product-card.low-stock {
+            border-color: #ff9800;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        }
+
+        .product-card.out-of-stock {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #dc3545;
+        }
+
+        /* TICKET (CARRITO) DERECHA */
+        .pos-right {
+            display: none;
+        }
+
+        /* MODAL CARRITO */
+        .modal-carrito {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1100;
+            justify-content: flex-end;
+            align-items: stretch;
+            animation: slideInRight 0.3s ease;
+        }
+
+        .modal-carrito.show {
+            display: flex;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .modal-carrito-content {
+            background: white;
+            width: 100%;
+            max-width: 550px;
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            border-radius: 12px;
+        }
+
+        .modal-carrito-header {
+            background: linear-gradient(120deg, #007bff 0%, #00c6ff 100%);
+            color: white;
+            padding: 1.5em;
+            text-align: center;
+            border-bottom: 2px solid #0056b3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-carrito-header h3 {
+            margin: 0;
+            font-size: 1.3em;
+            flex: 1;
+            font-weight: 700;
+        }
+
+        .modal-carrito-close {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .modal-carrito-close:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-carrito-body {
+            flex: 1;
+            overflow: hidden;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+            max-height: 400px;
+        }
+
+        .modal-carrito-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2em;
+            border-bottom: 2px solid #f0f0f0;
+            min-height: 100px;
+            background: white;
+        }
+
+        .modal-carrito-footer {
+            padding: 1.5em;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+            flex-shrink: 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        /* ESTILOS MEJORADOS PARA TIPO DE VENTA */
+        .sale-type {
+            display: flex;
+            gap: 1em;
+            margin-bottom: 1em;
+            padding: 0;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .sale-type label {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.8em;
+            cursor: pointer;
+            padding: 0.8em 1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            background: #f8f8f8;
+        }
+
+        .sale-type label:hover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        .sale-type input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .sale-type input[type="radio"]:checked + span {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .sale-type label:has(input[type="radio"]:checked) {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+        
+
+        /* TICKET (CARRITO) DERECHA - ESTILOS COMUNES */
+
+        .ticket-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1em;
+            text-align: center;
+            border-bottom: 2px solid #555;
+        }
+
+        .ticket-header h3 {
+            margin: 0;
+            font-size: 1em;
+        }
+
+        .ticket-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1em;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .ticket-item {
+            background: #f9f9f9;
+            padding: 0.6em;
+            margin-bottom: 0.5em;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.4em;
+            animation: slideIn 0.3s ease-out;
+            min-height: 50px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .ticket-item-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2em;
+            min-width: 0;
+        }
+
+        .ticket-item-name {
+            font-weight: bold;
+            font-size: 0.8em;
+            color: #333;
+            line-height: 1.3;
+            word-wrap: break-word;
+        }
+
+        .ticket-item-qty {
+            font-size: 0.7em;
+            color: #666;
+            display: flex;
+            gap: 0.3em;
+            align-items: center;
+            margin-top: 0.2em;
+            flex-wrap: wrap;
+        }
+
+        .ticket-item-qty input {
+            width: 35px;
+            padding: 0.2em;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        .ticket-item-price {
+            font-weight: bold;
+            color: #28a745;
+            font-size: 0.8em;
+            min-width: 55px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .ticket-item-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.7em;
+            transition: all 0.3s;
+            min-width: 22px;
+            height: 22px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .ticket-item-remove:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .ticket-empty {
+            text-align: center;
+            color: #999;
+            padding: 2em 1em;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
+        }
+
+        /* TOTALES MEJORADOS */
+        .ticket-totals {
+            padding: 1em;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 1em;
+            border: 2px solid #f0f0f0;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6em 0;
+            font-size: 0.95em;
+            color: #666;
+        }
+
+        .total-row.subtotal {
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 0.6em;
+            padding-bottom: 0.6em;
+        }
+
+        .total-row.tax {
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        .total-row.grand-total {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #007bff;
+            border-top: 2px solid #007bff;
+            padding-top: 0.6em;
+            margin-top: 0.6em;
+        }
+
+        /* BOTONES MEJORADOS */
+        .ticket-actions {
+            padding: 0;
+            display: flex;
+            gap: 0.8em;
+            flex-direction: column;
+        }
+
+        .btn-pay {
+            background: linear-gradient(120deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 1em;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+            min-height: 48px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-pay:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-pay:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-pay:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.8em;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 44px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-cancel:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-cancel:active {
+            transform: translateY(0);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2.5em;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 550px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-box h2 {
+            margin-bottom: 1.5em;
+            color: #007bff;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1.2em;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6em;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.8em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            background: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1em;
+            margin-top: 2em;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 1em;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            min-height: 48px;
+        }
+
+        .modal-buttons .btn-confirm {
+            background: linear-gradient(120deg, #28a745 0%, #20c997 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .modal-buttons .btn-confirm:hover {
+            background: linear-gradient(120deg, #20c997 0%, #17a2b8 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);
+        }
+
+        .modal-buttons .btn-confirm:active {
+            transform: translateY(0);
+        }
+
+        .modal-buttons .btn-cancel {
+            background: #e0e0e0;
+            color: #666;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-buttons .btn-cancel:hover {
+            background: #d0d0d0;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .modal-buttons .btn-cancel:active {
+            transform: translateY(0);
+        }
+
+        /* BUSCADOR DE CLIENTES (AUTOCOMPLETADO) */
+        .cliente-search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .sugerencias-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1001;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .sugerencia-item {
+            padding: 0.8em;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .sugerencia-item:hover {
+            background: #f5f7fa;
+        }
+
+        .sugerencia-item.sin-resultados {
+            text-align: center;
+            color: #999;
+            cursor: default;
+            justify-content: center;
+        }
+
+        .sugerencia-item.sin-resultados:hover {
+            background: transparent;
+        }
+
+        .sugerencia-id {
+            font-size: 0.8em;
+            color: #999;
+            background: #f0f0f0;
+            padding: 0.2em 0.5em;
+            border-radius: 3px;
+            margin-left: 0.5em;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 1024px) {
+            .pos-container {
+                grid-template-columns: 1fr;
+            }
+
+            .pos-right {
+                height: 350px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .modal-carrito-content {
+                max-width: 90%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1em;
+            }
+
+            .pos-container {
+                grid-template-columns: 1fr;
+                gap: 1em;
+            }
+
+            .pos-left,
+            .pos-right {
+                border-radius: 6px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+
+            .pos-right {
+                height: 300px;
+            }
+
+            .modal-carrito-content {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .cart-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3em;
+                margin-right: 0.5em;
+            }
+
+            .cart-badge {
+                width: 20px;
+                height: 20px;
+                font-size: 0.65em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cart-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.2em;
+            }
+
+            .cart-badge {
+                width: 18px;
+                height: 18px;
+                font-size: 0.6em;
+                top: -6px;
+                right: -6px;
+            }
+
+            .modal-carrito-content {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .modal-carrito-header h3 {
+                font-size: 1em;
+            }
+
+            .ticket-item {
+                padding: 0.4em;
+                gap: 0.2em;
+            }
+
+            .ticket-item-name {
+                font-size: 0.7em;
+            }
+
+            .ticket-item-qty {
+                font-size: 0.6em;
+            }
+
+            .ticket-item-price {
+                font-size: 0.7em;
+                min-width: 45px;
+            }
+
+            .ticket-item-remove {
+                padding: 0.1em 0.2em;
+                font-size: 0.55em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <button class="cart-btn" id="cartBtn" onclick="abrirModalCarrito()">
+                🛒
+                <span class="cart-badge" id="cartBadge">0</span>
+            </button>
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" class="active" onclick="closeMenu()">💰 Ventas (POS)</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">📋 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>💰 Sistema POS - Punto de Venta</h2>
+
+            <div class="pos-container">
+                <!-- LADO IZQUIERDO: BÚSQUEDA Y PRODUCTOS -->
+                <div class="pos-left">
+                    <!-- Scanner Input -->
+                    <div class="scanner-box">
+                        <input 
+                            type="text" 
+                            id="inputScanner" 
+                            placeholder="🔍 Escanea código de barras o SKU..." 
+                            autocomplete="off"
+                            autofocus
+                        >
+                        <div class="scanner-status" id="scannerStatus">⏳ Listo para escanear...</div>
+                    </div>
+
+                    <!-- Search Products -->
+                    <div class="products-section">
+                        <div class="products-search">
+                            <input 
+                                type="text" 
+                                id="busquedaProductos" 
+                                placeholder="🔎 Buscar productos..."
+                                onkeyup="filtrarProductos()"
+                            >
+                        </div>
+                        <div class="products-grid" id="productosGrid">
+                            <div style="grid-column: 1/-1; text-align: center; padding: 2em; color: #999;">
+                                ⏳ Cargando productos...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LADO DERECHO: TICKET/CARRITO -->
+                <div class="pos-right">
+                    <div class="ticket-header">
+                        <h3>🧾 Ticket Actual</h3>
+                        <div class="time" id="ticketTime">12:00 PM</div>
+                    </div>
+
+                    <div class="ticket-items" id="ticketItems">
+                        <div class="ticket-empty">El carrito está vacío</div>
+                    </div>
+
+                    <!-- Tipo de venta -->
+                    <div class="sale-type">
+                        <label>
+                            <input type="radio" name="tipoVenta" value="contado" checked> Contado
+                        </label>
+                        <label>
+                            <input type="radio" name="tipoVenta" value="credito"> Crédito
+                        </label>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="ticket-totals">
+                        <div class="total-row subtotal">
+                            <span>Subtotal:</span>
+                            <span id="subtotalShow">L. 0.00</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>TOTAL:</span>
+                            <span id="grandTotalShow">L. 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="ticket-actions">
+                        <button class="btn-pay" id="btnPay" onclick="abrirModalPago()">💳 COBRAR</button>
+                        <button class="btn-cancel" onclick="limpiarCarrito()">🗑️ Cancelar Venta</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL CARRITO FLOTANTE -->
+    <div id="modalCarrito" class="modal-carrito">
+        <div class="modal-carrito-content">
+            <div class="modal-carrito-header">
+                <h3>🧾 Ticket Actual</h3>
+                <button class="modal-carrito-close" onclick="cerrarModalCarrito()">✕</button>
+            </div>
+            <div class="modal-carrito-body">
+                <div class="modal-carrito-items" id="ticketItemsModal">
+                    <div class="ticket-empty">El carrito está vacío</div>
+                </div>
+                <div class="modal-carrito-footer">
+                    <!-- Tipo de venta -->
+                    <div class="sale-type">
+                        <label>
+                            <input type="radio" name="tipoVenta" value="contado" checked>
+                            <span>💵 Contado</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="tipoVenta" value="credito">
+                            <span>📋 Crédito</span>
+                        </label>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="ticket-totals">
+                        <div class="total-row subtotal">
+                            <span>Subtotal:</span>
+                            <span id="subtotalShowModal">L. 0.00</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>TOTAL:</span>
+                            <span id="grandTotalShowModal">L. 0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Acciones -->
+                    <div class="ticket-actions">
+                        <button class="btn-pay" id="btnPayModal" onclick="abrirModalPago()">💳 COBRAR</button>
+                        <button class="btn-cancel" onclick="limpiarCarrito()">🗑️ Cancelar Venta</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PAGO CONTADO (Simple) -->
+    <div id="modalPagoContado" class="modal-overlay">
+        <div class="modal-box">
+            <h2>💳 Procesar Pago - Contado</h2>
+            
+            <div class="form-group">
+                <label>Monto Total a Pagar:</label>
+                <input type="text" id="montoTotalContado" readonly style="background: #f0f0f0; font-weight: bold;">
+            </div>
+
+            <div class="form-group">
+                <label>Monto Pagado:</label>
+                <input type="number" id="montoPagadoContado" placeholder="0.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>Cambio:</label>
+                <input type="text" id="montoCambioContado" readonly style="background: #f0f0f0;">
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="confirmarPagoContado()">✅ Confirmar Pago</button>
+                <button class="btn-cancel" onclick="cerrarModalPagoContado()">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PAGO CRÉDITO (Con cliente - Buscador mejorado) -->
+    <div id="modalPagoCredito" class="modal-overlay">
+        <div class="modal-box">
+            <h2>💳 Procesar Pago - Crédito</h2>
+            
+            <div class="form-group">
+                <label>👤 Buscar Cliente:</label>
+                <div class="cliente-search-container">
+                    <input type="text" 
+                           id="buscadorClienteCredito" 
+                           placeholder="Escribe nombre o apellido del cliente..." 
+                           autocomplete="off"
+                           style="width: 100%; padding: 0.8em; border: 2px solid #ddd; border-radius: 6px; font-size: 1em;">
+                    <div id="sugerenciasClientes" class="sugerencias-list" style="display: none;"></div>
+                    <input type="hidden" id="clienteSelectCredito">
+                    <div id="clienteSeleccionadoCredito" style="margin-top: 0.8em; padding: 0.8em; background: #f0f0f0; border-radius: 6px; text-align: center; font-weight: bold; color: #999; min-height: 20px;">
+                        (Sin cliente seleccionado)
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Monto Total a Pagar:</label>
+                <input type="text" id="montoTotalCredito" readonly style="background: #f0f0f0; font-weight: bold;">
+            </div>
+
+            <div class="form-group">
+                <label>Monto Pagado (Abono):</label>
+                <input type="number" id="montoPagadoCredito" placeholder="0.00" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>Saldo Pendiente:</label>
+                <input type="text" id="saldoPendienteCredito" readonly style="background: #f0f0f0;">
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="confirmarPagoCredito()">✅ Registrar Crédito</button>
+                <button class="btn-cancel" onclick="cerrarModalPagoCredito()">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/utils.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script src="../assets/js/pos-fix.js"></script>
+
+    <script>
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+        let carrito = [];
+        let productos = [];
+        let clientes = [];
+
+        // ============================================
+        // PERSISTENCIA DEL CARRITO (LocalStorage)
+        // ============================================
+        function guardarCarritoEnStorage() {
+            localStorage.setItem('carritoVentas', JSON.stringify(carrito));
+            console.log('💾 Carrito guardado en localStorage');
+        }
+
+        function cargarCarritoDelStorage() {
+            const carritoGuardado = localStorage.getItem('carritoVentas');
+            if (carritoGuardado) {
+                try {
+                    carrito = JSON.parse(carritoGuardado);
+                    console.log('📂 Carrito cargado del localStorage:', carrito);
+                    renderizarCarrito();
+                    calcularTotales();
+                } catch (error) {
+                    console.error('❌ Error al cargar carrito:', error);
+                    carrito = [];
+                }
+            }
+        }
+
+        function limpiarCarritoDelStorage() {
+            localStorage.removeItem('carritoVentas');
+            console.log('🗑️ Carrito eliminado del localStorage');
+        }
+
+        // ============================================
+        // PANEL RÁPIDO FLOTANTE (FAB)
+        // ============================================
+        function toggleFabMenu() {
+            const fabMain = document.getElementById('fabMain');
+            const fabMenu = document.getElementById('fabMenu');
+            const fabOverlay = document.getElementById('fabOverlay');
+
+            fabMain.classList.toggle('active');
+            fabMenu.classList.toggle('active');
+            fabOverlay.classList.toggle('active');
+        }
+
+        // Cerrar FAB al hacer clic en un item
+        document.addEventListener('DOMContentLoaded', function() {
+            const fabItems = document.querySelectorAll('.fab-item');
+            fabItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    setTimeout(() => {
+                        document.getElementById('fabMain').classList.remove('active');
+                        document.getElementById('fabMenu').classList.remove('active');
+                        document.getElementById('fabOverlay').classList.remove('active');
+                    }, 100);
+                });
+            });
+
+            // Cerrar FAB al presionar ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.getElementById('fabMain').classList.remove('active');
+                    document.getElementById('fabMenu').classList.remove('active');
+                    document.getElementById('fabOverlay').classList.remove('active');
+                }
+            });
+        });
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Iniciando POS...');
+            
+            try {
+                // Cargar información del usuario
+                await cargarInfoUsuario();
+                
+                // Cargar datos
+                await cargarProductosYClientes();
+                
+                // Cargar carrito del storage
+                cargarCarritoDelStorage();
+                
+                // Mostrar hora
+                actualizarHora();
+                setInterval(actualizarHora, 1000);
+                
+                // Enfocar scanner
+                document.getElementById('inputScanner').focus();
+                
+                // Inicializar badge del carrito
+                const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+                document.getElementById('cartBadge').textContent = totalItems;
+                
+                console.log('✅ POS cargado exitosamente');
+            } catch (error) {
+                console.error('❌ Error al cargar POS:', error);
+                mostrarError('Error al cargar la aplicación: ' + error.message);
+            }
+        });
+
+        // ============================================
+        // CARGAR DATOS
+        // ============================================
+        async function cargarProductosYClientes() {
+            console.log('📦 Cargando productos y clientes...');
+            
+            try {
+                // Cargar productos
+                const respProductos = await hacerPeticion('../api/productos.php?action=listar', 'GET');
+                productos = respProductos.datos || [];
+                console.log(`✅ ${productos.length} productos cargados`);
+                
+                // Cargar clientes
+                const respClientes = await hacerPeticion('../api/clientes.php?action=listar', 'GET');
+                clientes = respClientes.datos || [];
+                console.log(`✅ ${clientes.length} clientes cargados`);
+                
+                // Renderizar
+                renderizarProductos(productos);
+                llenarSelectClientes(clientes);
+                
+            } catch (error) {
+                console.error('❌ Error cargando datos:', error);
+                throw error;
+            }
+        }
+
+        // ============================================
+        // RENDERIZAR PRODUCTOS
+        // ============================================
+        function renderizarProductos(listaProductos) {
+            const grid = document.getElementById('productosGrid');
+            
+            if (!listaProductos || listaProductos.length === 0) {
+                grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 2em; color: #999;">No hay productos disponibles</div>';
+                return;
+            }
+
+            grid.innerHTML = listaProductos.map(p => `
+                <div class="product-card ${p.stock < 5 && p.stock > 0 ? 'low-stock' : ''} ${p.stock <= 0 ? 'out-of-stock' : ''}" 
+                     data-product-id="${p.id_producto}"
+                     onclick="agregarAlCarrito(${p.id_producto})" 
+                     title="${p.nombre_producto}">
+                    <div class="name">${p.nombre_producto}</div>
+                    <div class="price">L. ${parseFloat(p.precio).toFixed(2)}</div>
+                    <div class="stock">Stock: ${p.stock}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // FILTRAR PRODUCTOS
+        // ============================================
+        function filtrarProductos() {
+            const texto = document.getElementById('busquedaProductos').value.toLowerCase();
+            const filtrados = productos.filter(p => 
+                p.nombre_producto.toLowerCase().includes(texto) ||
+                (p.codigo_barras && p.codigo_barras.includes(texto))
+            );
+            renderizarProductos(filtrados);
+        }
+
+        // ============================================
+        // CARRITO
+        // ============================================
+        function agregarAlCarrito(productoId) {
+            productoId = parseInt(productoId);
+            console.log('➕ Agregando producto ID:', productoId);
+            
+            const producto = productos.find(p => p.id_producto == productoId);
+            
+            if (!producto || producto.stock <= 0) {
+                mostrarError('Producto no disponible');
+                return;
+            }
+
+            const itemExistente = carrito.find(item => item.id === productoId);
+            console.log('🔍 Item existente:', itemExistente);
+            
+            if (itemExistente) {
+                if (itemExistente.cantidad < producto.stock) {
+                    itemExistente.cantidad++;
+                    console.log('✅ Cantidad actualizada a:', itemExistente.cantidad);
+                } else {
+                    mostrarError('Stock insuficiente');
+                }
+            } else {
+                carrito.push({
+                    id: productoId,
+                    nombre: producto.nombre_producto,
+                    precio: parseFloat(producto.precio),
+                    cantidad: 1,
+                    disponible: producto.stock
+                });
+                console.log('✨ Producto nuevo agregado al carrito');
+            }
+
+            guardarCarritoEnStorage();
+            renderizarCarrito();
+            calcularTotales();
+            document.getElementById('inputScanner').focus();
+        }
+
+        function renderizarCarrito() {
+            const container = document.getElementById('ticketItems');
+            const containerModal = document.getElementById('ticketItemsModal');
+            
+            // Actualizar badge del carrito
+            const badge = document.getElementById('cartBadge');
+            const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            if (badge) badge.textContent = totalItems;
+            
+            if (carrito.length === 0) {
+                const emptyHtml = '<div class="ticket-empty">El carrito está vacío</div>';
+                if (container) container.innerHTML = emptyHtml;
+                if (containerModal) containerModal.innerHTML = emptyHtml;
+                return;
+            }
+
+            const itemsHtml = carrito.map((item, idx) => `
+                <div class="ticket-item">
+                    <div class="ticket-item-info">
+                        <div class="ticket-item-name">${item.nombre}</div>
+                        <div class="ticket-item-qty">
+                            <label>Cant:</label>
+                            <input type="number" value="${item.cantidad}" min="1" max="${item.disponible}" 
+                                   onchange="actualizarCantidad(${idx}, this.value)">
+                            <span>@ L. ${item.precio.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="ticket-item-price">L. ${(item.precio * item.cantidad).toFixed(2)}</div>
+                    <button class="ticket-item-remove" onclick="eliminarDelCarrito(${idx})">✕</button>
+                </div>
+            `).join('');
+            
+            if (container) container.innerHTML = itemsHtml;
+            if (containerModal) containerModal.innerHTML = itemsHtml;
+        }
+
+        function actualizarCantidad(idx, nuevaCantidad) {
+            nuevaCantidad = parseInt(nuevaCantidad) || 0;
+            
+            if (nuevaCantidad <= 0) {
+                eliminarDelCarrito(idx);
+            } else if (nuevaCantidad <= carrito[idx].disponible) {
+                carrito[idx].cantidad = nuevaCantidad;
+                guardarCarritoEnStorage();
+                renderizarCarrito();
+                calcularTotales();
+            } else {
+                mostrarError('Stock insuficiente');
+            }
+        }
+
+        function eliminarDelCarrito(idx) {
+            carrito.splice(idx, 1);
+            guardarCarritoEnStorage();
+            renderizarCarrito();
+            calcularTotales();
+        }
+
+        function limpiarCarrito() {
+            if (carrito.length === 0) {
+                mostrarError('El carrito está vacío');
+                return;
+            }
+            
+            if (confirm('¿Descartar esta venta?')) {
+                carrito = [];
+                limpiarCarritoDelStorage();
+                renderizarCarrito();
+                calcularTotales();
+                document.getElementById('inputScanner').focus();
+            }
+        }
+
+        // ============================================
+        // CÁLCULOS
+        // ============================================
+        function calcularTotales() {
+            const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const total = subtotal;
+
+            // Actualizar elementos principales
+            document.getElementById('subtotalShow').textContent = 'L. ' + subtotal.toFixed(2);
+            document.getElementById('grandTotalShow').textContent = 'L. ' + total.toFixed(2);
+
+            // Actualizar elementos del modal
+            const subtotalShowModal = document.getElementById('subtotalShowModal');
+            const grandTotalShowModal = document.getElementById('grandTotalShowModal');
+            if (subtotalShowModal) subtotalShowModal.textContent = 'L. ' + subtotal.toFixed(2);
+            if (grandTotalShowModal) grandTotalShowModal.textContent = 'L. ' + total.toFixed(2);
+
+            // Habilitar/deshabilitar botón pagar (ambos)
+            const btnPay = document.getElementById('btnPay');
+            const btnPayModal = document.getElementById('btnPayModal');
+            if (btnPay) btnPay.disabled = carrito.length === 0;
+            if (btnPayModal) btnPayModal.disabled = carrito.length === 0;
+        }
+
+        // ============================================
+        // SCANNER / BÚSQUEDA POR CÓDIGO
+        // ============================================
+        document.getElementById('inputScanner')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const codigo = this.value.trim();
+                
+                if (!codigo) {
+                    mostrarError('Código vacío');
+                    return;
+                }
+
+                const producto = productos.find(p => 
+                    p.codigo_barras === codigo || p.id_producto.toString() === codigo
+                );
+
+                if (producto) {
+                    agregarAlCarrito(producto.id_producto);
+                    this.value = '';
+                    this.focus();
+                    
+                    document.getElementById('scannerStatus').textContent = '✅ ' + producto.nombre_producto;
+                    document.getElementById('scannerStatus').classList.remove('error');
+                } else {
+                    document.getElementById('scannerStatus').textContent = '❌ Producto no encontrado';
+                    document.getElementById('scannerStatus').classList.add('error');
+                    this.select();
+                    this.focus();
+                }
+            }
+        });
+
+        // ============================================
+        // MODAL CARRITO FLOTANTE
+        // ============================================
+        function abrirModalCarrito() {
+            document.getElementById('modalCarrito').classList.add('show');
+        }
+
+        function cerrarModalCarrito() {
+            document.getElementById('modalCarrito').classList.remove('show');
+        }
+
+        // Cerrar modal al hacer click fuera
+        document.addEventListener('DOMContentLoaded', function() {
+            const modalCarrito = document.getElementById('modalCarrito');
+            modalCarrito.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    cerrarModalCarrito();
+                }
+            });
+        });
+
+        // ============================================
+        // MODAL PAGO
+        // ============================================
+        function abrirModalPago() {
+            if (carrito.length === 0) {
+                mostrarError('El carrito está vacío');
+                return;
+            }
+
+            const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const total = subtotal;
+            const tipoVenta = document.querySelector('input[name="tipoVenta"]:checked').value;
+
+            if (tipoVenta === 'contado') {
+                // Modal CONTADO
+                document.getElementById('montoTotalContado').value = 'L. ' + total.toFixed(2);
+                document.getElementById('montoPagadoContado').value = '';
+                document.getElementById('montoCambioContado').value = '';
+                document.getElementById('montoPagadoContado').focus();
+                document.getElementById('modalPagoContado').classList.add('show');
+            } else {
+                // Modal CRÉDITO - Limpiar buscador
+                document.getElementById('montoTotalCredito').value = 'L. ' + total.toFixed(2);
+                document.getElementById('montoPagadoCredito').value = '';
+                document.getElementById('saldoPendienteCredito').value = 'L. ' + total.toFixed(2);
+                document.getElementById('clienteSelectCredito').value = '';
+                document.getElementById('buscadorClienteCredito').value = '';
+                document.getElementById('clienteSeleccionadoCredito').innerHTML = '(Sin cliente seleccionado)';
+                document.getElementById('clienteSeleccionadoCredito').style.color = '#999';
+                document.getElementById('sugerenciasClientes').style.display = 'none';
+                document.getElementById('buscadorClienteCredito').focus();
+                document.getElementById('modalPagoCredito').classList.add('show');
+            }
+        }
+
+        function cerrarModalPagoContado() {
+            document.getElementById('modalPagoContado').classList.remove('show');
+        }
+
+        function cerrarModalPagoCredito() {
+            document.getElementById('modalPagoCredito').classList.remove('show');
+        }
+
+        // Contado: Calcular cambio
+        document.getElementById('montoPagadoContado')?.addEventListener('keyup', function() {
+            const total = parseFloat(document.getElementById('montoTotalContado').value.replace('L. ', '')) || 0;
+            const pagado = parseFloat(this.value) || 0;
+            const cambio = pagado - total;
+
+            document.getElementById('montoCambioContado').value = cambio >= 0 ? 'L. ' + cambio.toFixed(2) : 'L. 0.00';
+        });
+
+        // Crédito: Calcular saldo pendiente
+        document.getElementById('montoPagadoCredito')?.addEventListener('keyup', function() {
+            const total = parseFloat(document.getElementById('montoTotalCredito').value.replace('L. ', '')) || 0;
+            const abono = parseFloat(this.value) || 0;
+            const saldo = total - abono;
+
+            document.getElementById('saldoPendienteCredito').value = saldo > 0 ? 'L. ' + saldo.toFixed(2) : 'L. 0.00';
+        });
+
+        // ============================================
+        // PAGO CONTADO (Sin cliente, solo efectivo)
+        // ============================================
+        async function confirmarPagoContado() {
+            const montoPagado = parseFloat(document.getElementById('montoPagadoContado').value);
+
+            if (!montoPagado || montoPagado <= 0) {
+                mostrarError('Monto inválido');
+                return;
+            }
+
+            const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const total = subtotal;
+
+            if (montoPagado < total) {
+                mostrarError('Monto insuficiente');
+                return;
+            }
+
+            // Crear venta CONTADO (sin cliente específico)
+            const datosVenta = {
+                id_cliente: 1, // Cliente genérico para contado (puedes crear uno llamado "Contado" o "Mostrador")
+                tipo_venta: 'contado',
+                subtotal: subtotal.toFixed(2),
+                total: total.toFixed(2),
+                metodo_pago: 'efectivo',
+                detalles: carrito.map(item => ({
+                    id_producto: item.id,
+                    cantidad: item.cantidad,
+                    precio_unitario: item.precio,
+                    subtotal: (item.precio * item.cantidad).toFixed(2)
+                }))
+            };
+
+            try {
+                console.log('💳 Procesando pago CONTADO...', datosVenta);
+                
+                const respuesta = await hacerPeticion('../api/ventas.php?action=crear', 'POST', datosVenta);
+                
+                if (respuesta.exito) {
+                    mostrarExito('✅ Venta CONTADO completada - Actualizando inventario...');
+                    cerrarModalPagoContado();
+                    carrito = [];
+                    limpiarCarritoDelStorage();
+                    renderizarCarrito();
+                    calcularTotales();
+                    // Recargar página después de 1.5 segundos para verificar stock actualizado
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    mostrarError('Error al guardar: ' + (respuesta.mensaje || 'Desconocido'));
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        // ============================================
+        // PAGO CRÉDITO (Con cliente, registra en tabla creditos)
+        // ============================================
+        async function confirmarPagoCredito() {
+            const clienteId = document.getElementById('clienteSelectCredito').value;
+            const montoPagado = parseFloat(document.getElementById('montoPagadoCredito').value) || 0;
+
+            if (!clienteId) {
+                mostrarError('Selecciona un cliente');
+                return;
+            }
+
+            const subtotal = carrito.reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+            const total = subtotal;
+            const saldo = total - montoPagado;
+
+            // Crear venta CRÉDITO
+            const datosVenta = {
+                id_cliente: clienteId,
+                tipo_venta: 'credito',
+                subtotal: subtotal.toFixed(2),
+                total: total.toFixed(2),
+                metodo_pago: 'efectivo',
+                detalles: carrito.map(item => ({
+                    id_producto: item.id,
+                    cantidad: item.cantidad,
+                    precio_unitario: item.precio,
+                    subtotal: (item.precio * item.cantidad).toFixed(2)
+                }))
+            };
+
+            // Registrar en tabla creditos
+            const datosCredito = {
+                id_cliente: clienteId,
+                monto_total: total.toFixed(2),
+                monto_pagado: montoPagado.toFixed(2),
+                saldo_pendiente: saldo.toFixed(2),
+                estado: saldo > 0 ? 'Pendiente' : 'Pagado'
+            };
+
+            try {
+                console.log('💳 Procesando pago CRÉDITO...', datosVenta, datosCredito);
+                
+                const respuesta = await hacerPeticion('../api/ventas.php?action=crear', 'POST', datosVenta);
+                
+                if (respuesta.exito) {
+                    // Registrar en tabla creditos
+                    const respuestaCredito = await hacerPeticion('../api/creditos.php?action=crear', 'POST', datosCredito);
+                    
+                    if (respuestaCredito.exito) {
+                        mostrarExito('✅ Crédito registrado exitosamente - Actualizando inventario...');
+                        cerrarModalPagoCredito();
+                        carrito = [];
+                        limpiarCarritoDelStorage();
+                        renderizarCarrito();
+                        calcularTotales();
+                        // Recargar página después de 1.5 segundos para verificar stock actualizado
+                        setTimeout(() => {
+                            location.reload();
+                        }, 1500);
+                    } else {
+                        mostrarError('Error registrando crédito: ' + respuestaCredito.mensaje);
+                    }
+                } else {
+                    mostrarError('Error al guardar venta: ' + (respuesta.mensaje || 'Desconocido'));
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarError('Error: ' + error.message);
+            }
+        }
+
+        // ============================================
+        // SELECT CLIENTES
+        // ============================================
+        function llenarSelectClientes(listaClientes) {
+            // Guardar clientes en variable global para búsqueda
+            window.clientesDisponibles = listaClientes;
+            
+            // Configurar buscador de clientes
+            const buscador = document.getElementById('buscadorClienteCredito');
+            if (buscador) {
+                buscador.addEventListener('input', function() {
+                    filtrarSugerenciasClientes(this.value);
+                });
+                
+                // Cerrar sugerencias al hacer click fuera
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.cliente-search-container')) {
+                        document.getElementById('sugerenciasClientes').style.display = 'none';
+                    }
+                });
+            }
+        }
+
+        function filtrarSugerenciasClientes(texto) {
+            const sugerenciasDiv = document.getElementById('sugerenciasClientes');
+            const lista = window.clientesDisponibles || [];
+            
+            if (texto.trim().length === 0) {
+                sugerenciasDiv.style.display = 'none';
+                return;
+            }
+            
+            // Filtrar clientes que contengan el texto (case-insensitive)
+            const filtrados = lista.filter(c => {
+                const nombreCompleto = `${c.nombre_cliente} ${c.apellido_cliente}`.toLowerCase();
+                return nombreCompleto.includes(texto.toLowerCase());
+            });
+            
+            if (filtrados.length === 0) {
+                sugerenciasDiv.innerHTML = '<div class="sugerencia-item sin-resultados">No se encontraron clientes</div>';
+                sugerenciasDiv.style.display = 'block';
+                return;
+            }
+            
+            // Crear HTML de sugerencias
+            sugerenciasDiv.innerHTML = filtrados.map(c => 
+                `<div class="sugerencia-item" onclick="seleccionarClienteCredito(${c.id_cliente}, '${c.nombre_cliente} ${c.apellido_cliente}')">
+                    <strong>${c.nombre_cliente} ${c.apellido_cliente}</strong>
+                    <span class="sugerencia-id">#${c.id_cliente}</span>
+                </div>`
+            ).join('');
+            
+            sugerenciasDiv.style.display = 'block';
+        }
+
+        function seleccionarClienteCredito(idCliente, nombreCompleto) {
+            document.getElementById('clienteSelectCredito').value = idCliente;
+            document.getElementById('buscadorClienteCredito').value = nombreCompleto;
+            document.getElementById('clienteSeleccionadoCredito').innerHTML = `✅ ${nombreCompleto}`;
+            document.getElementById('clienteSeleccionadoCredito').style.color = '#27ae60';
+            document.getElementById('sugerenciasClientes').style.display = 'none';
+        }
+        // ============================================
+        // MENÚ HAMBURGUESA
+        // ============================================
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        }
+
+        // ============================================
+        // LOGOUT
+        // ============================================
+        function logout() {
+            if (confirm('¿Cerrar sesión?')) {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('rol');
+                window.location.href = '../Public/Login.html';
+            }
+        }
+
+        // ============================================
+        // UTILIDADES (Ya están en utils.js, no duplicar)
+        // ============================================
+
+        function actualizarHora() {
+            const ahora = new Date();
+            const horas = String(ahora.getHours()).padStart(2, '0');
+            const minutos = String(ahora.getMinutes()).padStart(2, '0');
+            document.getElementById('ticketTime').textContent = horas + ':' + minutos;
+        }
+
+        // Cerrar modal con click fuera
+        document.getElementById('modalPago')?.addEventListener('click', function(e) {
+            if (e.target === this) cerrarModalPago();
+        });
+
+        // Cerrar con ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') cerrarModalPago();
+        });
+    </script>
+</body>
+</html>

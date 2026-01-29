@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2em;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .search-section {
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            display: flex;
+            gap: 1em;
+            align-items: flex-end;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 0.5em;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 0.5em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .btn-sm {
+            padding: 0.4em 0.8em;
+            font-size: 0.85em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1em;
+        }
+
+        @media (max-width: 600px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-box {
+                width: 95%;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" class="active" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <h2>👥 Gestión de Clientes</h2>
+            
+            <!-- Estadísticas -->
+            <div class="stat-box">
+                <div class="stat-number" id="totalClientes">0</div>
+                <div class="stat-label">Total de Clientes</div>
+            </div>
+
+            <!-- Búsqueda y Botones -->
+            <div class="search-section">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar cliente..." onkeyup="filtrarClientes()">
+                <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Nuevo Cliente</button>
+            </div>
+            
+            <!-- Tabla de Clientes -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Ciudad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaClientes">
+                    <tr><td colspan="6" style="text-align: center; padding: 2em;">⏳ Cargando clientes...</td></tr>
+                </tbody>
+            </table>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Nuevo Cliente</h2>
+            <form onsubmit="guardarCliente(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nombre:</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Apellido:</label>
+                        <input type="text" id="apellido">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Correo:</label>
+                    <input type="email" id="correo" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Teléfono:</label>
+                        <input type="text" id="telefono">
+                    </div>
+                    <div class="form-group">
+                        <label>Ciudad:</label>
+                        <input type="text" id="ciudad">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1em; margin-top: 2em;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Guardar</button>
+                    <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script>
+        let clienteEnEdicion = null;
+
+        // Inicialización
+        window.addEventListener('load', function() {
+            cargarClientes();
+        });
+
+        // ========== CARGAR CLIENTES ==========
+        async function cargarClientes() {
+            try {
+                const clientes = await cargarDatos('../api/clientes.php?action=listar');
+                actualizarTabla(clientes);
+                actualizarEstadisticas(clientes);
+            } catch (error) {
+                console.error('Error cargando clientes:', error);
+                document.getElementById('tablaClientes').innerHTML = 
+                    '<tr><td colspan="6" style="text-align: center; color: #dc3545;">Error al cargar clientes</td></tr>';
+            }
+        }
+
+        // ========== ACTUALIZAR TABLA ==========
+        function actualizarTabla(clientes) {
+            const tbody = document.getElementById('tablaClientes');
+            
+            if (clientes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2em;">No hay clientes registrados</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = clientes.map(c => `
+                <tr>
+                    <td>${c.id_cliente}</td>
+                    <td><strong>${c.nombre_cliente} ${c.apellido_cliente || ''}</strong></td>
+                    <td>${c.correo || '-'}</td>
+                    <td>${c.telefono || '-'}</td>
+                    <td>${c.ciudad || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="abrirModalEditar(${c.id_cliente})">✏️ Editar</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarCliente(${c.id_cliente})">🗑️ Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== ACTUALIZAR ESTADÍSTICAS ==========
+        function actualizarEstadisticas(clientes) {
+            document.getElementById('totalClientes').textContent = clientes.length;
+        }
+
+        // ========== FILTRAR CLIENTES ==========
+        async function filtrarClientes() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase();
+            const clientes = await cargarDatos('../api/clientes.php?action=listar');
+            
+            const filtrados = clientes.filter(c => 
+                c.nombre_cliente.toLowerCase().includes(busqueda) ||
+                (c.apellido_cliente && c.apellido_cliente.toLowerCase().includes(busqueda)) ||
+                (c.correo && c.correo.toLowerCase().includes(busqueda)) ||
+                (c.ciudad && c.ciudad.toLowerCase().includes(busqueda))
+            );
+            
+            actualizarTabla(filtrados);
+        }
+
+        // ========== ABRIR MODAL NUEVO ==========
+        function abrirModalNuevo() {
+            clienteEnEdicion = null;
+            document.getElementById('modalTitulo').textContent = 'Nuevo Cliente';
+            limpiarFormulario();
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('nombre').focus();
+        }
+
+        // ========== ABRIR MODAL EDITAR ==========
+        async function abrirModalEditar(id) {
+            try {
+                const clientes = await cargarDatos('../api/clientes.php?action=listar');
+                const cliente = clientes.find(c => c.id_cliente == id);
+                
+                if (!cliente) {
+                    alert('Cliente no encontrado');
+                    return;
+                }
+
+                clienteEnEdicion = id;
+                document.getElementById('modalTitulo').textContent = 'Editar Cliente';
+                document.getElementById('nombre').value = cliente.nombre_cliente;
+                document.getElementById('apellido').value = cliente.apellido_cliente || '';
+                document.getElementById('correo').value = cliente.correo || '';
+                document.getElementById('telefono').value = cliente.telefono || '';
+                document.getElementById('ciudad').value = cliente.ciudad || '';
+                document.getElementById('modal').classList.add('show');
+                document.getElementById('nombre').focus();
+            } catch (error) {
+                alert('Error cargando cliente: ' + error.message);
+            }
+        }
+
+        // ========== CERRAR MODAL ==========
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('show');
+            clienteEnEdicion = null;
+        }
+
+        // ========== LIMPIAR FORMULARIO ==========
+        function limpiarFormulario() {
+            document.getElementById('nombre').value = '';
+            document.getElementById('apellido').value = '';
+            document.getElementById('correo').value = '';
+            document.getElementById('telefono').value = '';
+            document.getElementById('ciudad').value = '';
+        }
+
+        // ========== GUARDAR CLIENTE ==========
+        async function guardarCliente(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const apellido = document.getElementById('apellido').value.trim();
+            const correo = document.getElementById('correo').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const ciudad = document.getElementById('ciudad').value.trim();
+
+            if (!nombre || !correo) {
+                alert('Por favor, completa los campos requeridos (nombre y correo)');
+                return;
+            }
+
+            const datos = {
+                nombre_cliente: nombre,
+                apellido_cliente: apellido,
+                correo: correo,
+                telefono: telefono,
+                ciudad: ciudad
+            };
+
+            try {
+                if (clienteEnEdicion) {
+                    // Actualizar
+                    await hacerPeticion(`../api/clientes.php?action=actualizar&id=${clienteEnEdicion}`, 'POST', datos);
+                    alert('✅ Cliente actualizado exitosamente');
+                } else {
+                    // Crear
+                    await hacerPeticion('../api/clientes.php?action=crear', 'POST', datos);
+                    alert('✅ Cliente creado exitosamente');
+                }
+                
+                cerrarModal();
+                cargarClientes();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== ELIMINAR CLIENTE ==========
+        async function eliminarCliente(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este cliente?')) {
+                return;
+            }
+
+            try {
+                await hacerPeticion(`../api/clientes.php?action=eliminar&id=${id}`, 'DELETE');
+                alert('✅ Cliente eliminado exitosamente');
+                cargarClientes();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

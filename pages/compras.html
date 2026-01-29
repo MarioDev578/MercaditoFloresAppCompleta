@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compras - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css" media="screen">
+    <link rel="preconnect" href="../api/">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2em;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideDown 0.3s ease-out;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .modal-box form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8em;
+        }
+
+        .modal-box .close {
+            position: absolute;
+            top: 1.5em;
+            right: 1.5em;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box .close:hover {
+            color: #dc3545;
+            transform: rotate(90deg);
+        }
+
+        .modal-box h2 {
+            margin-bottom: 1.5em;
+            color: #007bff;
+            font-size: 1.6em;
+            font-weight: 700;
+            padding-right: 40px;
+        }
+
+        .search-section {
+            background: white;
+            padding: 1.2em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            display: flex;
+            gap: 1em;
+            align-items: flex-end;
+            border: 2px solid #f0f0f0;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 0.8em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .search-section input:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2em;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 0.5em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .btn-sm {
+            padding: 0.4em 0.8em;
+            font-size: 0.85em;
+        }
+
+        .detalles-form {
+            background: #f8f9fa;
+            padding: 1.2em;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            flex: 1;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8em;
+            margin: 0.8em 0;
+        }
+
+        .detalles-form > label {
+            display: block;
+            font-weight: 700;
+            color: #333;
+            font-size: 1em;
+            margin: 0;
+        }
+
+        .detalles-item {
+            background: white;
+            padding: 0.8em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            display: flex;
+            gap: 0.6em;
+            align-items: flex-end;
+            transition: all 0.3s;
+            flex-wrap: wrap;
+        }
+
+        .detalles-item:hover {
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.1);
+        }
+
+        .detalles-item input {
+            padding: 0.6em;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .detalles-item select {
+            padding: 0.6em;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .detalles-item button {
+            padding: 0.6em 0.8em;
+            font-size: 0.85em;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 40px;
+        }
+
+        .detalles-item button:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .total-section {
+            background: linear-gradient(120deg, #e7f3ff 0%, #f0f8ff 100%);
+            padding: 1em;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+            font-weight: 700;
+            font-size: 1.2em;
+            color: #007bff;
+            margin: 0.8em 0;
+        }
+
+        .form-group {
+            margin-bottom: 0.8em;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4em;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.7em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+        }
+
+        .btn {
+            padding: 0.8em 1.5em;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(120deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(120deg, #28a745 0%, #20c997 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-success:active,
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        #detallesContainer {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-bottom: 0.8em;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6em;
+        }
+
+        #detallesContainer::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #detallesContainer::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #detallesContainer::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        #detallesContainer::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        @media (max-width: 600px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-box {
+                width: 95%;
+                padding: 1.5em;
+            }
+
+            .detalles-item {
+                flex-direction: column;
+                gap: 0.5em;
+            }
+
+            .detalles-item input,
+            .detalles-item select,
+            .detalles-item button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" class="active" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <h2>📥 Gestión de Compras</h2>
+            
+            <!-- Estadísticas -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1em; margin-bottom: 2em;">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalCompras">0</div>
+                    <div class="stat-label">Total Compras</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="montoCompras">L. 0</div>
+                    <div class="stat-label">Monto Total</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="promedio">L. 0</div>
+                    <div class="stat-label">Promedio por Compra</div>
+                </div>
+            </div>
+
+            <!-- Búsqueda y Botones -->
+            <div class="search-section">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar compra..." onkeyup="filtrarCompras()">
+                <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Nueva Compra</button>
+            </div>
+            
+            <!-- Tabla de Compras -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Proveedor</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaCompras">
+                    <tr><td colspan="5" style="text-align: center; padding: 2em;">⏳ Cargando compras...</td></tr>
+                </tbody>
+            </table>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Registrar Nueva Compra</h2>
+            <form onsubmit="guardarCompra(event)">
+                <!-- INFORMACIÓN GENERAL -->
+                <div style="background: #f8f9fa; padding: 1.2em; border-radius: 8px; margin-bottom: 1.5em; border: 2px solid #e9ecef;">
+                    <h3 style="margin: 0 0 1em 0; color: #333; font-size: 0.95em;">📋 Información General</h3>
+                    
+                    <!-- BÚSQUEDA POR QR -->
+                    <div class="form-group">
+                        <label>🔍 Buscar Producto por QR/Código:</label>
+                        <input type="text" id="buscadorQR" placeholder="Escanea o ingresa el código de producto..." autocomplete="off" onkeypress="buscarProductoQR(event)" style="font-family: monospace; font-weight: bold;">
+                        <small id="loadingIndicator" style="display: none; color: #007bff; margin-top: 0.3em; display: block;">⏳ Cargando productos...</small>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em;">
+                        <!-- PROVEEDOR -->
+                        <div class="form-group">
+                            <label>Proveedor:</label>
+                            <select id="proveedor" required>
+                                <option value="">Seleccionar proveedor...</option>
+                            </select>
+                        </div>
+
+                        <!-- FECHA DE COMPRA -->
+                        <div class="form-group">
+                            <label>Fecha de Compra:</label>
+                            <input type="date" id="fechaCompra" required>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em;">
+                        <!-- NÚMERO DE FACTURA -->
+                        <div class="form-group">
+                            <label>Número de Factura:</label>
+                            <input type="text" id="numeroFactura" placeholder="Ej: 001-001-000001">
+                        </div>
+
+                        <!-- REFERENCIA -->
+                        <div class="form-group">
+                            <label>Referencia:</label>
+                            <input type="text" id="referencia" placeholder="Referencia adicional">
+                        </div>
+                    </div>
+
+                    <!-- INFORMACIÓN DEL PRODUCTO SELECCIONADO -->
+                    <div id="infoProductoContainer" style="display: none; background: white; padding: 1em; border-radius: 8px; border: 2px solid #007bff; margin-top: 1em;">
+                        <h4 style="margin: 0 0 0.8em 0; color: #007bff; font-size: 0.95em;">📦 Producto Seleccionado</h4>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-bottom: 1em;">
+                            <!-- CÓDIGO DEL PRODUCTO -->
+                            <div class="form-group">
+                                <label>Código de Producto:</label>
+                                <input type="text" id="codigoProducto" readonly style="background: #f0f0f0; color: #666;">
+                            </div>
+
+                            <!-- NOMBRE DEL PRODUCTO -->
+                            <div class="form-group">
+                                <label>Nombre del Producto:</label>
+                                <input type="text" id="nombreProducto" readonly style="background: #f0f0f0; color: #666;">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-bottom: 1em;">
+                            <!-- CANTIDAD - EDITABLE -->
+                            <div class="form-group">
+                                <label>Cantidad: <span style="color: #dc3545;">*</span></label>
+                                <input type="number" id="cantidadProducto" min="1" value="1" onchange="actualizarTotalProducto()" required style="background: white; border: 2px solid #007bff;">
+                            </div>
+
+                            <!-- PRECIO UNITARIO - EDITABLE -->
+                            <div class="form-group">
+                                <label>Precio Unitario: <span style="color: #dc3545;">*</span></label>
+                                <input type="number" id="precioProducto" min="0.01" step="0.01" value="0" onchange="actualizarTotalProducto()" required style="background: white; border: 2px solid #007bff;">
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em;">
+                            <!-- DESCUENTO % - EDITABLE -->
+                            <div class="form-group">
+                                <label>Descuento (%):</label>
+                                <input type="number" id="descuentoProducto" min="0" max="100" value="0" onchange="actualizarTotalProducto()" style="background: white; border: 2px solid #e0e0e0;">
+                            </div>
+
+                            <!-- SUBTOTAL - NO EDITABLE -->
+                            <div class="form-group">
+                                <label>Subtotal:</label>
+                                <input type="text" id="subtotalProducto" readonly value="L. 0.00" style="background: #e7f3ff; color: #007bff; font-weight: bold; border: 2px solid #007bff;">
+                            </div>
+                        </div>
+
+                        <!-- BOTÓN AGREGAR PRODUCTO -->
+                        <button type="button" class="btn btn-primary" onclick="agregarProductoSeleccionado()" style="width: 100%; margin-top: 1em;">+ Agregar a Compra</button>
+                    </div>
+                </div>
+
+                <!-- RESUMEN DE COMPRA -->
+                <div style="background: #f8f9fa; padding: 1.2em; border-radius: 8px; border-left: 4px solid #007bff; margin-top: 1.5em;">
+                    <h3 style="margin: 0 0 0.8em 0; color: #333; font-size: 0.95em;">💰 Resumen de Compra</h3>
+                    
+                    <!-- TABLA DE PRODUCTOS AGREGADOS -->
+                    <div id="tablaProductosAlegados" style="margin-bottom: 1em; display: none;">
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.9em; margin-bottom: 1em;">
+                                <thead>
+                                    <tr style="background: #007bff; color: white;">
+                                        <th style="padding: 0.6em; text-align: left; border-right: 1px solid white;">Producto</th>
+                                        <th style="padding: 0.6em; text-align: center; border-right: 1px solid white; width: 70px;">Cant.</th>
+                                        <th style="padding: 0.6em; text-align: right; border-right: 1px solid white; width: 80px;">Precio</th>
+                                        <th style="padding: 0.6em; text-align: right; border-right: 1px solid white; width: 70px;">Desc%</th>
+                                        <th style="padding: 0.6em; text-align: right; width: 80px;">Total</th>
+                                        <th style="padding: 0.6em; text-align: center; width: 50px;">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="detallesContainer" style="background: white;">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- TOTALES -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1em; font-size: 0.95em; margin-bottom: 1em;">
+                        <div style="display: flex; justify-content: space-between; padding: 0.5em 0; border-bottom: 1px solid #e0e0e0;">
+                            <span>Subtotal:</span>
+                            <strong>L. <span id="subtotalCompra">0.00</span></strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 0.5em 0; border-bottom: 1px solid #e0e0e0;">
+                            <span>Impuestos (15%):</span>
+                            <strong>L. <span id="impuestosCompra">0.00</span></strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 0.5em 0; border-bottom: 1px solid #e0e0e0;">
+                            <span>Descuentos:</span>
+                            <strong style="color: #dc3545;">-L. <span id="descuentoCompra">0.00</span></strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding: 0.8em 0; border-top: 2px solid #007bff; font-size: 1.1em; color: #007bff; font-weight: bold;">
+                            <span>Total General:</span>
+                            <span>L. <span id="totalCompra">0.00</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOTONES DE ACCIÓN -->
+                <div style="display: flex; gap: 1em; margin-top: 1.5em;">
+                    <button type="submit" class="btn btn-success" style="flex: 1; min-height: 48px;">✅ Guardar Compra</button>
+                    <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1; min-height: 48px; border: none; padding: 0.8em 1.5em; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 0.5px;" onclick="cerrarModal()">❌ Cancelar</button>
+                    <button type="button" class="btn" style="background: #e0e0e0; color: #666; flex: 1; min-height: 48px; border: none; padding: 0.8em 1.5em; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-transform: uppercase; letter-spacing: 0.5px;" onclick="limpiarTodo()">🗑️ Limpiar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script>
+        let detalles = [];
+        let productosDisponibles = [];
+        let proveedoresDisponibles = [];
+        let comprasActuales = [];
+        let datosLoaded = false; // Bandera para saber si ya cargaron
+
+        // Inicialización - Solo cargar compras
+        window.addEventListener('load', function() {
+            cargarCompras();
+            // Cargar productos/proveedores en background sin bloquear
+            setTimeout(() => cargarProductosYProveedores(), 1000);
+        });
+
+        // ========== CARGAR PRODUCTOS Y PROVEEDORES ==========
+        async function cargarProductosYProveedores() {
+            try {
+                // Si ya están cargados, no cargar de nuevo
+                if (datosLoaded && productosDisponibles.length > 0) return;
+                
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                if (loadingIndicator) loadingIndicator.style.display = 'block';
+                
+                // Usar Promise.all para cargar en paralelo (más rápido)
+                const [productos, proveedores] = await Promise.all([
+                    cargarDatos('../api/productos.php?action=listar'),
+                    cargarDatos('../api/proveedores.php?action=listar')
+                ]);
+                
+                productosDisponibles = productos || [];
+                proveedoresDisponibles = proveedores || [];
+                datosLoaded = true;
+                
+                // Crear índice para búsqueda rápida
+                crearIndiceProductos();
+                
+                if (loadingIndicator) loadingIndicator.style.display = 'none';
+                
+                if (productosDisponibles.length === 0) {
+                    console.warn('⚠️ No hay productos disponibles');
+                }
+            } catch (error) {
+                console.error('❌ Error cargando datos:', error);
+                const loadingIndicator = document.getElementById('loadingIndicator');
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'block';
+                    loadingIndicator.textContent = '❌ Error cargando productos. Recarga la página.';
+                    loadingIndicator.style.color = '#dc3545';
+                }
+            }
+        }
+
+        // ========== CREAR ÍNDICE DE PRODUCTOS PARA BÚSQUEDA RÁPIDA ==========
+        let indiceProductos = {};
+        function crearIndiceProductos() {
+            indiceProductos = {};
+            productosDisponibles.forEach(p => {
+                if (p.codigo_barras) {
+                    indiceProductos[p.codigo_barras] = p;
+                }
+            });
+        }
+
+        // ========== CARGAR COMPRAS ==========
+        async function cargarCompras() {
+            try {
+                comprasActuales = await cargarDatos('../api/compras.php?action=listar');
+                actualizarTabla(comprasActuales);
+                actualizarEstadisticas(comprasActuales);
+            } catch (error) {
+                console.error('Error cargando compras:', error);
+                document.getElementById('tablaCompras').innerHTML = 
+                    '<tr><td colspan="5" style="text-align: center; color: #dc3545;">Error al cargar compras</td></tr>';
+            }
+        }
+
+        // ========== ACTUALIZAR TABLA ==========
+        function actualizarTabla(compras) {
+            const tbody = document.getElementById('tablaCompras');
+            
+            if (compras.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2em;">No hay compras registradas</td></tr>';
+                return;
+            }
+
+            // Limitar a 20 primeras filas para mejor rendimiento
+            const comprasLimitadas = compras.slice(0, 20);
+            
+            tbody.innerHTML = comprasLimitadas.map(c => `
+                <tr>
+                    <td>${c.id_compra}</td>
+                    <td><strong>${c.nombre_proveedor || '-'}</strong></td>
+                    <td>${new Date(c.fecha_compra).toLocaleDateString('es-MX')}</td>
+                    <td>
+                        <span style="background: #e7f3ff; color: #004085; padding: 0.3em 0.8em; border-radius: 20px; font-weight: bold;">
+                            L. ${parseFloat(c.total).toFixed(2)}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary btn-sm" onclick="verDetalles(${c.id_compra})">👁️ Ver</button>
+                            <button class="btn btn-danger btn-sm" onclick="eliminarCompra(${c.id_compra})">🗑️ Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // Si hay más de 20, mostrar aviso
+            if (compras.length > 20) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="5" style="text-align: center; padding: 1em; color: #666; font-size: 0.9em;">Mostrando 20 de ${compras.length} compras. Usa la búsqueda para filtrar.</td>`;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // ========== ACTUALIZAR ESTADÍSTICAS ==========
+        function actualizarEstadisticas(compras) {
+            const totalCompras = compras.length;
+            const montoTotal = compras.reduce((sum, c) => sum + parseFloat(c.total), 0);
+            const promedio = totalCompras > 0 ? montoTotal / totalCompras : 0;
+
+            document.getElementById('totalCompras').textContent = totalCompras;
+            document.getElementById('montoCompras').textContent = 'L. ' + montoTotal.toFixed(2);
+            document.getElementById('promedio').textContent = 'L. ' + promedio.toFixed(2);
+        }
+
+        // ========== FILTRAR COMPRAS ==========
+        let timerBusqueda;
+        function filtrarCompras() {
+            // Debounce: esperar 300ms antes de buscar
+            clearTimeout(timerBusqueda);
+            timerBusqueda = setTimeout(() => {
+                const busqueda = document.getElementById('busqueda').value.toLowerCase();
+                
+                if (!busqueda) {
+                    actualizarTabla(comprasActuales);
+                    return;
+                }
+                
+                const filtrados = comprasActuales.filter(c => 
+                    c.id_compra.toString().includes(busqueda) ||
+                    (c.nombre_proveedor && c.nombre_proveedor.toLowerCase().includes(busqueda))
+                );
+                
+                actualizarTabla(filtrados);
+            }, 300);
+        }
+
+        // ========== ABRIR MODAL NUEVO ==========
+        function abrirModalNuevo() {
+            detalles = [];
+            document.getElementById('modalTitulo').textContent = 'Registrar Nueva Compra';
+            document.getElementById('proveedor').value = '';
+            document.getElementById('detallesContainer').innerHTML = '';
+            document.getElementById('buscadorQR').value = '';
+            document.getElementById('numeroFactura').value = '';
+            document.getElementById('referencia').value = '';
+            
+            // Limpiar campos del producto
+            document.getElementById('codigoProducto').value = '';
+            document.getElementById('nombreProducto').value = '';
+            document.getElementById('cantidadProducto').value = 1;
+            document.getElementById('precioProducto').value = 0;
+            document.getElementById('descuentoProducto').value = 0;
+            document.getElementById('subtotalProducto').value = 'L. 0.00';
+            document.getElementById('infoProductoContainer').style.display = 'none';
+            document.getElementById('tablaProductosAlegados').style.display = 'none';
+            
+            // Establecer fecha actual
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaCompra').value = today;
+            
+            llenarProveedores();
+            calcularTotal();
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('buscadorQR').focus();
+        }
+
+        // ========== CERRAR MODAL ==========
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('show');
+            detalles = [];
+        }
+
+        // ========== LLENAR PROVEEDORES ==========
+        function llenarProveedores() {
+            const select = document.getElementById('proveedor');
+            select.innerHTML = '<option value="">Seleccionar proveedor...</option>' + 
+                proveedoresDisponibles.map(p => `<option value="${p.id_proveedor}">${p.nombre_proveedor}</option>`).join('');
+        }
+
+        // ========== AGREGAR DETALLE ==========
+
+        // ========== ELIMINAR DETALLE ==========
+        function eliminarDetalle(index) {
+            const fila = document.getElementById('detalle-' + index);
+            if (fila) {
+                fila.remove();
+            }
+            
+            // Remover de la lista
+            detalles.splice(index, 1);
+            
+            // Ocultar la tabla si está vacía
+            if (detalles.length === 0) {
+                document.getElementById('tablaProductosAlegados').style.display = 'none';
+            }
+            
+            calcularTotal();
+        }
+
+        // ========== BUSCAR PRODUCTO POR QR ==========
+        function buscarProductoQR(event) {
+            if (event.key !== 'Enter') return;
+            
+            const codigoBarras = document.getElementById('buscadorQR').value.trim();
+            if (!codigoBarras) {
+                alert('⚠️ Ingresa un código de producto');
+                return;
+            }
+
+            // Buscar usando índice (O(1) en lugar de O(n))
+            const producto = indiceProductos[codigoBarras] || productosDisponibles.find(p => p.codigo_barras === codigoBarras);
+            
+            if (!producto) {
+                alert('❌ Producto no encontrado: ' + codigoBarras);
+                document.getElementById('buscadorQR').value = '';
+                return;
+            }
+
+            // Llenar los campos del producto
+            document.getElementById('codigoProducto').value = producto.codigo_barras || '';
+            document.getElementById('nombreProducto').value = producto.nombre_producto || producto.nombre || '';
+            document.getElementById('cantidadProducto').value = 1;
+            
+            // Convertir precio a número
+            const precio = parseFloat(producto.precio) || 0;
+            document.getElementById('precioProducto').value = precio.toFixed(2);
+            document.getElementById('descuentoProducto').value = 0;
+            
+            // Auto-llenar proveedor
+            if (producto.id_proveedor) {
+                document.getElementById('proveedor').value = producto.id_proveedor;
+            }
+
+            // Mostrar el contenedor
+            document.getElementById('infoProductoContainer').style.display = 'block';
+            actualizarTotalProducto();
+            
+            // Limpiar búsqueda y enfocar cantidad
+            document.getElementById('buscadorQR').value = '';
+            setTimeout(() => {
+                document.getElementById('cantidadProducto').focus();
+                document.getElementById('cantidadProducto').select();
+            }, 50);
+        }
+
+        // ========== ACTUALIZAR TOTAL DEL PRODUCTO ==========
+        function actualizarTotalProducto() {
+            const cantidad = parseFloat(document.getElementById('cantidadProducto').value) || 1;
+            const precio = parseFloat(document.getElementById('precioProducto').value) || 0;
+            const descuento = parseFloat(document.getElementById('descuentoProducto').value) || 0;
+            
+            const subtotal = cantidad * precio;
+            const descuentoMonto = subtotal * (descuento / 100);
+            const total = subtotal - descuentoMonto;
+            
+            document.getElementById('subtotalProducto').value = 'L. ' + total.toFixed(2);
+        }
+
+        // ========== AGREGAR PRODUCTO SELECCIONADO A LA COMPRA ==========
+        function agregarProductoSeleccionado() {
+            const codigo = document.getElementById('codigoProducto').value;
+            const nombre = document.getElementById('nombreProducto').value;
+            const cantidad = parseInt(document.getElementById('cantidadProducto').value) || 1;
+            const precio = parseFloat(document.getElementById('precioProducto').value) || 0;
+            const descuento = parseFloat(document.getElementById('descuentoProducto').value) || 0;
+            
+            if (!codigo || !nombre) {
+                alert('❌ Debe buscar un producto primero');
+                return;
+            }
+            
+            if (cantidad <= 0 || precio <= 0) {
+                alert('❌ La cantidad y el precio deben ser mayores a 0');
+                return;
+            }
+            
+            // Buscar el producto en la lista
+            const producto = productosDisponibles.find(p => p.codigo_barras === codigo);
+            if (!producto) {
+                alert('❌ Producto no encontrado');
+                return;
+            }
+            
+            const index = detalles.length;
+            detalles.push({
+                producto: producto.id_producto,
+                codigo: codigo,
+                nombre: nombre,
+                cantidad: cantidad,
+                precio: precio,
+                descuento: descuento
+            });
+            
+            // Mostrar la tabla
+            document.getElementById('tablaProductosAlegados').style.display = 'block';
+            
+            // Agregar fila a la tabla
+            const container = document.getElementById('detallesContainer');
+            const tr = document.createElement('tr');
+            tr.id = 'detalle-' + index;
+            tr.style.borderBottom = '1px solid #e0e0e0';
+            tr.innerHTML = `
+                <td style="padding: 0.6em; border-right: 1px solid #f0f0f0;">${nombre}</td>
+                <td style="padding: 0.6em; border-right: 1px solid #f0f0f0; text-align: center;">${cantidad}</td>
+                <td style="padding: 0.6em; border-right: 1px solid #f0f0f0; text-align: right;">L. ${precio.toFixed(2)}</td>
+                <td style="padding: 0.6em; border-right: 1px solid #f0f0f0; text-align: right;">${descuento}%</td>
+                <td style="padding: 0.6em; border-right: 1px solid #f0f0f0; text-align: right; font-weight: bold; color: #007bff;">L. ${(cantidad * precio * (1 - descuento / 100)).toFixed(2)}</td>
+                <td style="padding: 0.6em; text-align: center;">
+                    <button type="button" class="btn btn-danger" style="padding: 0.4em 0.6em; font-size: 0.8em; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="eliminarDetalle(${index})">✕</button>
+                </td>
+            `;
+            container.appendChild(tr);
+            
+            calcularTotal();
+            
+            // Limpiar los campos del producto
+            document.getElementById('codigoProducto').value = '';
+            document.getElementById('nombreProducto').value = '';
+            document.getElementById('cantidadProducto').value = 1;
+            document.getElementById('precioProducto').value = 0;
+            document.getElementById('descuentoProducto').value = 0;
+            document.getElementById('subtotalProducto').value = 'L. 0.00';
+            document.getElementById('infoProductoContainer').style.display = 'none';
+            
+            // Limpiar campo de búsqueda y enfocar
+            document.getElementById('buscadorQR').value = '';
+            document.getElementById('buscadorQR').focus();
+        }
+
+        // ========== CALCULAR TOTAL ==========
+        function calcularTotal() {
+            let subtotal = 0;
+            let descuentoTotal = 0;
+            
+            detalles.forEach((d) => {
+                const cantidad = d.cantidad || 1;
+                const precio = d.precio || 0;
+                const descuento = d.descuento || 0;
+                
+                const subtotalLinea = precio * cantidad;
+                const descuentoLinea = subtotalLinea * (descuento / 100);
+                
+                subtotal += subtotalLinea;
+                descuentoTotal += descuentoLinea;
+            });
+            
+            // Calcular impuestos (15% ISV)
+            const base = subtotal - descuentoTotal;
+            const impuestos = base * 0.15;
+            const total = base + impuestos;
+            
+            // Actualizar los valores en el resumen
+            document.getElementById('subtotalCompra').textContent = 'L. ' + subtotal.toFixed(2);
+            document.getElementById('descuentoCompra').textContent = 'L. ' + descuentoTotal.toFixed(2);
+            document.getElementById('impuestosCompra').textContent = 'L. ' + impuestos.toFixed(2);
+            document.getElementById('totalCompra').textContent = 'L. ' + total.toFixed(2);
+        }
+
+        // ========== LIMPIAR TODO ==========
+        function limpiarTodo() {
+            detalles = [];
+            document.getElementById('detallesContainer').innerHTML = '';
+            document.getElementById('buscadorQR').value = '';
+            document.getElementById('numeroFactura').value = '';
+            document.getElementById('referencia').value = '';
+            document.getElementById('proveedor').value = '';
+            
+            // Limpiar campos del producto
+            document.getElementById('codigoProducto').value = '';
+            document.getElementById('nombreProducto').value = '';
+            document.getElementById('cantidadProducto').value = 1;
+            document.getElementById('precioProducto').value = 0;
+            document.getElementById('descuentoProducto').value = 0;
+            document.getElementById('subtotalProducto').value = 'L. 0.00';
+            document.getElementById('infoProductoContainer').style.display = 'none';
+            document.getElementById('tablaProductosAlegados').style.display = 'none';
+            
+            // Establecer fecha actual
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaCompra').value = today;
+            
+            calcularTotal();
+            document.getElementById('buscadorQR').focus();
+        }
+
+        // ========== GUARDAR COMPRA ==========
+        async function guardarCompra(event) {
+            event.preventDefault();
+            
+            const proveedorId = document.getElementById('proveedor').value;
+            if (!proveedorId) {
+                alert('Selecciona un proveedor');
+                return;
+            }
+
+            const detallesValidos = detalles.filter(d => d.producto > 0);
+            if (detallesValidos.length === 0) {
+                alert('Agrega al menos un producto');
+                return;
+            }
+
+            const datos = {
+                id_proveedor: parseInt(proveedorId),
+                detalles: detallesValidos.map(d => ({
+                    id_producto: d.producto,
+                    cantidad: d.cantidad,
+                    precio_unitario: d.precio,
+                    descuento: d.descuento || 0
+                }))
+            };
+
+            try {
+                await hacerPeticion('../api/compras.php?action=crear', 'POST', datos);
+                alert('✅ Compra guardada exitosamente');
+                cerrarModal();
+                cargarCompras();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== VER DETALLES ==========
+        async function verDetalles(id) {
+            try {
+                const compras = await cargarDatos('../api/compras.php?action=listar');
+                const compra = compras.find(c => c.id_compra == id);
+                if (compra) {
+                    alert(`📋 Compra #${compra.id_compra}\n\nProveedor: ${compra.nombre_proveedor}\nTotal: $${parseFloat(compra.total).toFixed(2)}\nFecha: ${new Date(compra.fecha_compra).toLocaleDateString('es-MX')}`);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        // ========== ELIMINAR COMPRA ==========
+        async function eliminarCompra(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar esta compra?')) {
+                return;
+            }
+
+            try {
+                await hacerPeticion(`../api/compras.php?action=eliminar&id=${id}`, 'DELETE');
+                alert('✅ Compra eliminada exitosamente');
+                cargarCompras();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

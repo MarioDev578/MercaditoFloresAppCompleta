@@ -1,0 +1,209 @@
+═══════════════════════════════════════════════════════════════════
+SISTEMA DE CÓDIGOS DE BARRA - MERCADITO FLORES
+═══════════════════════════════════════════════════════════════════
+
+FECHA: 18 de Noviembre, 2025
+VERSIÓN: 1.0
+ESTATUS: ✅ IMPLEMENTADO
+
+═══════════════════════════════════════════════════════════════════
+CARACTERÍSTICAS
+═══════════════════════════════════════════════════════════════════
+
+✅ Generación de códigos de barra únicos para cada producto
+✅ Sistema de SKU automático (ej: BEB-COCA-5)
+✅ Lectura de códigos mediante scanner o entrada manual
+✅ Visualización en tiempo real de productos
+✅ Generación e impresión de etiquetas con códigos de barra
+✅ Búsqueda de productos por código de barra
+✅ Historial de productos escaneados
+✅ Soporte para múltiples formatos de código de barra (CODE128, EAN13, etc.)
+
+═══════════════════════════════════════════════════════════════════
+COMPONENTES IMPLEMENTADOS
+═══════════════════════════════════════════════════════════════════
+
+1. LIBRERÍA JAVASCRIPT - assets/js/barcode.js
+   ├─ generarCodigoDeBarras(id)           → Genera código único
+   ├─ generarSKU(nombre, categoría, id)   → Genera SKU de producto
+   ├─ renderizarCodigoDeBarras(id, código) → Dibuja el código de barr
+   ├─ validarCodigoDeBarras(código)       → Valida formato
+   ├─ LectorCodigosDeBarras(inputId, ...)  → Clase para leer códigos
+   ├─ buscarProductoPorCodigoDeBarras(...) → Busca en lista
+   └─ inicializarLectoresCodigosDeBarras() → Inicia automáticamente
+
+2. PÁGINA - pages/productos.html
+   ├─ Modal de creación/edición con campos de código de barra
+   ├─ Botón "Generar Códigos" para crear automáticamente
+   ├─ Vista de códigos de barra de todos los productos
+   ├─ Función de impresión de etiquetas con códigos de barra
+   └─ Modal con selector de categoría para filtrar
+
+3. PÁGINA - pages/lector_codigos.html
+   ├─ Interfaz de lectura de códigos con scanner
+   ├─ Entrada manual de códigos de barra
+   ├─ Visualización de producto encontrado/no encontrado
+   ├─ Historial de códigos escaneados
+   ├─ Resumen de estadísticas
+   └─ Opciones de impresión
+
+4. BASE DE DATOS - database/crear_tablas.sql
+   ├─ Campo SKU VARCHAR(50) - Código único del producto
+   └─ Campo codigo_barras VARCHAR(50) - Código de barra del producto
+
+5. MIGRACIÓN SQL - database/migracion_codigos_barra.sql
+   └─ Script para agregar campos a tabla Productos existente
+
+═══════════════════════════════════════════════════════════════════
+CÓMO USAR
+═══════════════════════════════════════════════════════════════════
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GENERAR CÓDIGOS DE BARRA PARA UN PRODUCTO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Ve a "📦 Productos" en el menú
+2. Haz clic en "➕ Nuevo Producto" o "✏️ Editar"
+3. Completa los datos del producto (nombre, precio, stock, etc.)
+4. En la sección "🏷️ Código de Barra":
+   - Haz clic en "🔄 Generar Códigos"
+   - Se generarán automáticamente:
+     * SKU: Formato automático (ej: BEB-COCA-5)
+     * Código de Barra: Número único (ej: 17319504005)
+   - Se mostrará una vista previa del código de barra
+5. Haz clic en "Guardar"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+VER Y IMPRIMIR CÓDIGOS DE BARRA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. En la pantalla de "📦 Productos"
+2. Haz clic en el botón "🏷️ Códigos"
+3. Se abrirá un modal con todos los códigos de barra
+4. Puedes filtrar por categoría con el selector
+5. Para imprimir:
+   - Haz clic en "🖨️ Imprimir"
+   - Selecciona tu impresora
+   - Imprime en papel adhesivo para etiquetas
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ESCANEAR CÓDIGOS DE BARRA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Ve a "📱 Lector de Códigos" en el menú
+2. Apunta tu scanner de códigos hacia el código
+3. El sistema mostrará:
+   - Nombre del producto
+   - Precio en Lempiras
+   - Stock disponible
+   - Categoría
+   - Estado del stock (OK o Bajo)
+4. Se guardará el historial de escaneos
+5. Puedes eliminar elementos del historial
+6. Haz clic en "🗑️ Limpiar Historial" para empezar de nuevo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INGRESO MANUAL DE CÓDIGOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Si no tienes scanner:
+1. En "📱 Lector de Códigos"
+2. Haz clic en el campo de entrada
+3. Escribe manualmente el código de barra
+4. Presiona ENTER para buscar
+5. El sistema mostrará el producto si existe
+
+═══════════════════════════════════════════════════════════════════
+FORMATOS DE CÓDIGO DE BARRA SOPORTADOS
+═══════════════════════════════════════════════════════════════════
+
+✅ CODE128  - Alfanumérico, recomendado (por defecto)
+✅ EAN13    - Productos estándar
+✅ EAN8     - Versión corta
+✅ CODE39   - Alfanumérico
+✅ ITF14    - Industria de transporte
+
+═══════════════════════════════════════════════════════════════════
+VALIDACIÓN DE CÓDIGOS
+═══════════════════════════════════════════════════════════════════
+
+Los códigos de barra válidos deben:
+- Contener únicamente números (0-9)
+- Tener entre 8 y 13 dígitos
+- No estar duplicados en la base de datos
+- Ser únicos por producto
+
+Formato automático:
+- Timestamp (8 dígitos) + ID (4 dígitos) = 12 dígitos totales
+
+═══════════════════════════════════════════════════════════════════
+INTEGRACIÓN CON VENTAS Y COMPRAS
+═══════════════════════════════════════════════════════════════════
+
+Próximamente:
+- Buscar productos automáticamente por código en pantalla de ventas
+- Agregar productos a carrito escaneando
+- Registrar compras por código de barra
+- Escanear múltiples productos rápidamente
+
+═══════════════════════════════════════════════════════════════════
+FUNCIONES JAVASCRIPT DISPONIBLES
+═══════════════════════════════════════════════════════════════════
+
+// Generar código único
+generarCodigoDeBarras(id)
+Ej: generarCodigoDeBarras(5) → "17319504005"
+
+// Generar SKU
+generarSKU(nombre, categoría, id)
+Ej: generarSKU("Coca Cola", "Bebidas", 5) → "BEB-COCA-5"
+
+// Renderizar en HTML
+renderizarCodigoDeBarras('elementId', 'codigo', 'formato')
+Ej: renderizarCodigoDeBarras('barcode', '17319504005', 'CODE128')
+
+// Validar código
+validarCodigoDeBarras('codigo')
+Ej: validarCodigoDeBarras('17319504005') → true
+
+// Buscar producto
+buscarProductoPorCodigoDeBarras('codigo', productos)
+Ej: buscarProductoPorCodigoDeBarras('17319504005', productosArray) → objeto
+
+// Iniciar lector
+new LectorCodigosDeBarras('inputId', callbackExito, callbackError)
+
+═══════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════
+
+❌ PROBLEMA: El código de barra no se ve
+   ✅ SOLUCIÓN: Verifica que JsBarcode esté cargado desde el CDN
+   ✅ SOLUCIÓN: Revisa la consola del navegador (F12)
+
+❌ PROBLEMA: El scanner no funciona
+   ✅ SOLUCIÓN: Verifica que el campo de entrada tenga el atributo data-scanner="true"
+   ✅ SOLUCIÓN: Asegúrate de que el input esté enfocado (haz clic en él primero)
+
+❌ PROBLEMA: El código de barra no es válido
+   ✅ SOLUCIÓN: Asegúrate de usar solo números (0-9)
+   ✅ SOLUCIÓN: El código debe tener entre 8 y 13 dígitos
+
+❌ PROBLEMA: No encuentra el producto al escanear
+   ✅ SOLUCIÓN: Verifica que el código esté en la base de datos
+   ✅ SOLUCIÓN: Crea el producto con código de barra primero
+   ✅ SOLUCIÓN: Comprueba que el código sea exacto
+
+═══════════════════════════════════════════════════════════════════
+PRÓXIMAS MEJORAS
+═══════════════════════════════════════════════════════════════════
+
+[ ] Integración con módulo de Ventas
+[ ] Lectura múltiple de códigos en una sesión
+[ ] Reportes de códigos más vendidos
+[ ] QR codes opcionales
+[ ] Escaneo de proveedores en compras
+[ ] Exportar códigos a CSV
+[ ] Búsqueda avanzada de códigos
+
+═══════════════════════════════════════════════════════════════════

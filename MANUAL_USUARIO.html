@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario - Mercadito Flores POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        .pdf-container {
+            max-width: 210mm;
+            min-height: 297mm;
+            margin: 20px auto;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 40px;
+            page-break-after: always;
+            display: block;
+            overflow: visible;
+        }
+        
+        .page {
+            page-break-after: always;
+            padding: 0;
+            margin-bottom: 40px;
+        }
+        
+        /* Portada */
+        .cover-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            text-align: center;
+            border-bottom: 3px solid #2ecc71;
+            padding: 60px 20px;
+        }
+        
+        .cover-page h1 {
+            font-size: 48px;
+            color: #2ecc71;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .cover-page .subtitle {
+            font-size: 24px;
+            color: #555;
+            margin-bottom: 40px;
+        }
+        
+        .cover-page .logo {
+            font-size: 64px;
+            margin-bottom: 30px;
+        }
+        
+        .cover-page .meta {
+            margin-top: 80px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .cover-page .meta p {
+            margin-bottom: 8px;
+        }
+        
+        /* Índice */
+        .table-of-contents {
+            page-break-before: always;
+            padding: 40px 20px;
+        }
+        
+        .table-of-contents h2 {
+            font-size: 32px;
+            color: #2ecc71;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #2ecc71;
+            padding-bottom: 10px;
+        }
+        
+        .toc-item {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        .toc-item.level-1 {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+        
+        .toc-item.level-2 {
+            font-size: 14px;
+            color: #666;
+            margin-left: 20px;
+        }
+        
+        /* Capítulos */
+        h2 {
+            font-size: 28px;
+            color: #2ecc71;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-left: 5px solid #2ecc71;
+            padding-left: 15px;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            font-size: 20px;
+            color: #333;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            page-break-after: avoid;
+        }
+        
+        h4 {
+            font-size: 16px;
+            color: #555;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+        
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        .info-box {
+            background-color: #e8f8f5;
+            border-left: 4px solid #2ecc71;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .step-box {
+            background-color: #f0f7ff;
+            border-left: 4px solid #3498db;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        table th {
+            background-color: #2ecc71;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+        
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 3px solid #2ecc71;
+        }
+        
+        .feature-item strong {
+            color: #2ecc71;
+        }
+        
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+        
+        .button-example {
+            display: inline-block;
+            background-color: #2ecc71;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            margin: 5px 5px 5px 0;
+            font-size: 14px;
+        }
+        
+        .screen-label {
+            font-style: italic;
+            color: #666;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .page-break {
+            page-break-after: always;
+        }
+        
+        @media print {
+            body {
+                background-color: white;
+            }
+            .pdf-container {
+                margin: 0;
+                box-shadow: none;
+                padding: 40px;
+                max-width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="pdf-container">
+    <div class="cover-page">
+        <div class="logo">🌸</div>
+        <h1>MERCADITO FLORES</h1>
+        <p class="subtitle">Sistema de Punto de Venta (POS)</p>
+        <p class="subtitle" style="font-size: 18px; font-weight: normal;">Manual de Usuario</p>
+        
+        <div class="meta">
+            <p><strong>Versión:</strong> 1.0</p>
+            <p><strong>Fecha:</strong> Enero 2026</p>
+            <p><strong>Tipo:</strong> Sistema POS Profesional</p>
+            <p style="margin-top: 30px;"><em>Guía completa para usuario final</em></p>
+        </div>
+    </div>
+</div>
+
+<!-- ÍNDICE -->
+<div class="pdf-container page">
+    <div class="table-of-contents">
+        <h2>📑 Tabla de Contenidos</h2>
+        
+        <div class="toc-item level-1">1. Introducción</div>
+        <div class="toc-item level-2">1.1 ¿Qué es Mercadito Flores?</div>
+        <div class="toc-item level-2">1.2 Características principales</div>
+        <div class="toc-item level-2">1.3 Requisitos del sistema</div>
+        
+        <div class="toc-item level-1">2. Acceso al Sistema</div>
+        <div class="toc-item level-2">2.1 Pantalla de login</div>
+        <div class="toc-item level-2">2.2 Crear nuevo usuario</div>
+        <div class="toc-item level-2">2.3 Recuperar contraseña</div>
+        
+        <div class="toc-item level-1">3. Panel Principal (Dashboard)</div>
+        <div class="toc-item level-2">3.1 Vista general</div>
+        <div class="toc-item level-2">3.2 Menú de navegación</div>
+        <div class="toc-item level-2">3.3 Indicadores y métricas</div>
+        
+        <div class="toc-item level-1">4. Módulo de Ventas (POS)</div>
+        <div class="toc-item level-2">4.1 Interfaz del POS</div>
+        <div class="toc-item level-2">4.2 Agregar productos</div>
+        <div class="toc-item level-2">4.3 Gestión del carrito</div>
+        <div class="toc-item level-2">4.4 Formas de pago</div>
+        <div class="toc-item level-2">4.5 Venta a crédito</div>
+        
+        <div class="toc-item level-1">5. Gestión de Productos</div>
+        <div class="toc-item level-2">5.1 Ver inventario</div>
+        <div class="toc-item level-2">5.2 Agregar producto</div>
+        <div class="toc-item level-2">5.3 Editar producto</div>
+        <div class="toc-item level-2">5.4 Control de stock</div>
+        
+        <div class="toc-item level-1">6. Gestión de Créditos</div>
+        <div class="toc-item level-2">6.1 Crear crédito</div>
+        <div class="toc-item level-2">6.2 Registrar pago</div>
+        <div class="toc-item level-2">6.3 Seguimiento de créditos</div>
+        
+        <div class="toc-item level-1">7. Reportes y Estadísticas</div>
+        <div class="toc-item level-2">7.1 Reporte de ventas</div>
+        <div class="toc-item level-2">7.2 Reporte de finanzas</div>
+        <div class="toc-item level-2">7.3 Exportar reportes</div>
+        
+        <div class="toc-item level-1">8. Tips, Atajos y Troubleshooting</div>
+        <div class="toc-item level-2">8.1 Tips para Ser Más Rápido</div>
+        <div class="toc-item level-2">8.2 Atajos de Teclado</div>
+        <div class="toc-item level-2">8.3 Problemas Comunes y Soluciones</div>
+        <div class="toc-item level-2">8.4 Mantenimiento Diario</div>
+        <div class="toc-item level-2">8.5 Preguntas Frecuentes</div>
+    </div>
+</div>
+
+<!-- CAPÍTULO 1 -->
+<div class="pdf-container page">
+    <h2>1. Introducción</h2>
+    
+    <h3>1.1 ¿Qué es Mercadito Flores?</h3>
+    <p>Mercadito Flores es un <strong>Sistema de Punto de Venta (POS) profesional</strong> diseñado específicamente para tiendas de flores y negocios de retail. Proporciona todas las herramientas necesarias para gestionar ventas, inventario, créditos y reportes de manera eficiente.</p>
+    
+    <div class="info-box">
+        <strong>💡 Información:</strong> Este sistema funciona en cualquier dispositivo (computadora, tablet, smartphone) a través de un navegador web.
+    </div>
+    
+    <h3>1.2 Características Principales</h3>
+    <div class="feature-grid">
+        <div class="feature-item">
+            <strong>🛒 Punto de Venta</strong><br>
+            Interfaz rápida y fácil de usar para procesar ventas al contado o crédito
+        </div>
+        <div class="feature-item">
+            <strong>📦 Gestión de Inventario</strong><br>
+            Control de stock en tiempo real con alertas de productos agotados
+        </div>
+        <div class="feature-item">
+            <strong>💳 Gestión de Créditos</strong><br>
+            Administra créditos, pagos y seguimiento de deudas por cliente
+        </div>
+        <div class="feature-item">
+            <strong>📊 Reportes Avanzados</strong><br>
+            Analiza ventas, finanzas, inventario e histórico con gráficas
+        </div>
+        <div class="feature-item">
+            <strong>📱 Responsive Design</strong><br>
+            Funciona perfectamente en desktop, tablet y smartphone
+        </div>
+        <div class="feature-item">
+            <strong>🔒 Seguridad</strong><br>
+            Contraseña encriptada, auditoría de transacciones, backups automáticos
+        </div>
+    </div>
+    
+    <h3>1.3 Requisitos del Sistema</h3>
+    <table>
+        <tr>
+            <th>Componente</th>
+            <th>Requisito Mínimo</th>
+            <th>Recomendado</th>
+        </tr>
+        <tr>
+            <td><strong>Navegador</strong></td>
+            <td>Chrome, Firefox, Safari, Edge (versión reciente)</td>
+            <td>Chrome o Firefox últimas versiones</td>
+        </tr>
+        <tr>
+            <td><strong>Conexión</strong></td>
+            <td>1 Mbps (3G en mobile)</td>
+            <td>5+ Mbps (WiFi o 4G)</td>
+        </tr>
+        <tr>
+            <td><strong>Dispositivo</strong></td>
+            <td>Cualquier computadora, tablet o smartphone</td>
+            <td>Tablet 10" o computadora de escritorio</td>
+        </tr>
+        <tr>
+            <td><strong>Resolución</strong></td>
+            <td>320px ancho (móvil)</td>
+            <td>1024px+ (pantalla grande)</td>
+        </tr>
+    </table>
+    
+</div>
+
+<!-- CAPÍTULO 2 -->
+<div class="pdf-container page">
+    <h2>2. Acceso al Sistema</h2>
+    
+    <h3>2.1 Pantalla de Login</h3>
+    <p>Para acceder al sistema, sigue estos pasos:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> Abre tu navegador (Chrome, Firefox, Safari, etc.)
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Ingresa la URL del sistema:<br>
+        <code>http://localhost/mercadito-flores/Public/Login.html</code><br>
+        (O la URL que tu administrador te haya proporcionado)
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Verás la pantalla de login. Ingresa:
+        <ul>
+            <li><strong>Usuario:</strong> Tu nombre de usuario asignado</li>
+            <li><strong>Contraseña:</strong> Tu contraseña</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 4:</strong> Haz clic en <span class="button-example">Iniciar Sesión</span>
+    </div>
+    
+    <div class="warning-box">
+        <strong>⚠️ Importante:</strong> Nunca compartas tu contraseña. Cada usuario tiene una contraseña única para auditoría de transacciones.
+    </div>
+    
+    <h3>2.2 Crear Nuevo Usuario</h3>
+    <p>Solo administradores pueden crear nuevos usuarios. Si necesitas un nuevo usuario:</p>
+    <ol>
+        <li>Contacta al administrador del sistema</li>
+        <li>Solicita un usuario y contraseña temporal</li>
+        <li>Al primer login, podrás cambiar tu contraseña</li>
+    </ol>
+    
+    <h3>2.3 Recuperar Contraseña</h3>
+    <div class="info-box">
+        <strong>💡 Nota:</strong> Si olvidas tu contraseña, contacta al administrador del sistema. No hay recuperación automática por seguridad.
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 3 -->
+<div class="pdf-container page">
+    <h2>3. Panel Principal (Dashboard)</h2>
+    
+    <h3>3.1 Vista General</h3>
+    <p>Una vez que ingresas, ves el Dashboard. Este es tu punto central para navegar el sistema:</p>
+    
+    <div class="info-box">
+        <strong>📌 Dashboard:</strong> Muestra un resumen de hoy: ventas totales, cantidad de transacciones, clientes atendidos y alertas importantes.
+    </div>
+    
+    <h3>3.2 Menú de Navegación</h3>
+    <p>En la parte superior o lateral verás el menú con las siguientes opciones:</p>
+    
+    <table>
+        <tr>
+            <th>Opción</th>
+            <th>Función</th>
+        </tr>
+        <tr>
+            <td><strong>🏠 Inicio</strong></td>
+            <td>Vuelve al dashboard principal</td>
+        </tr>
+        <tr>
+            <td><strong>🛒 Ventas (POS)</strong></td>
+            <td>Procesa ventas y cobros</td>
+        </tr>
+        <tr>
+            <td><strong>📦 Productos</strong></td>
+            <td>Gestiona inventario y catálogo</td>
+        </tr>
+        <tr>
+            <td><strong>👥 Clientes</strong></td>
+            <td>Administra información de clientes</td>
+        </tr>
+        <tr>
+            <td><strong>💳 Créditos</strong></td>
+            <td>Gestiona créditos y pagos</td>
+        </tr>
+        <tr>
+            <td><strong>📊 Reportes</strong></td>
+            <td>Analiza ventas y finanzas</td>
+        </tr>
+        <tr>
+            <td><strong>⚙️ Configuración</strong></td>
+            <td>Ajustes del sistema (solo admin)</td>
+        </tr>
+        <tr>
+            <td><strong>🚪 Salir</strong></td>
+            <td>Cierra tu sesión</td>
+        </tr>
+    </table>
+    
+    <h3>3.3 Indicadores y Métricas</h3>
+    <p>El dashboard muestra tarjetas con información importante:</p>
+    <ul>
+        <li><strong>Total de Ventas:</strong> Dinero vendido hoy</li>
+        <li><strong>Cantidad de Ventas:</strong> Número de transacciones</li>
+        <li><strong>Venta Promedio:</strong> Promedio por venta</li>
+        <li><strong>Créditos Pendientes:</strong> Dinero por cobrar</li>
+        <li><strong>Productos Bajo Stock:</strong> Alerta de inventario bajo</li>
+    </ul>
+    
+</div>
+
+<!-- CAPÍTULO 4 -->
+<div class="pdf-container page">
+    <h2>4. Módulo de Ventas (POS)</h2>
+    
+    <h3>4.1 Interfaz del POS</h3>
+    <p>El módulo de ventas es la parte más importante. Aquí es donde procesas todas las ventas:</p>
+    
+    <div class="info-box">
+        <strong>🛒 Interfaz POS:</strong> Dividida en 3 partes: buscador de productos (arriba), lista de productos (centro) y carrito (derecha)
+    </div>
+    
+    <h3>4.2 Agregar Productos</h3>
+    
+    <div class="step-box">
+        <strong>Opción 1 - Búsqueda por Nombre:</strong><br>
+        En el buscador, escribe parte del nombre del producto (ej: "rosa roja")
+    </div>
+    
+    <div class="step-box">
+        <strong>Opción 2 - Búsqueda por Código:</strong><br>
+        Escanea el código de barras con un lector o escribe el código
+    </div>
+    
+    <div class="step-box">
+        <strong>Opción 3 - Click en Producto:</strong><br>
+        Si ves el producto en la grilla, haz clic para agregarlo
+    </div>
+    
+    <p><strong>Al agregar un producto:</strong></p>
+    <ol>
+        <li>Se añade al carrito automáticamente</li>
+        <li>Si lo agregas nuevamente, aumenta la cantidad</li>
+        <li>Ves el precio unitario y total</li>
+    </ol>
+    
+    <h3>4.3 Gestión del Carrito</h3>
+    <p>En la derecha verás el carrito con todos los items:</p>
+    
+    <table>
+        <tr>
+            <th>Botón/Acción</th>
+            <th>Función</th>
+        </tr>
+        <tr>
+            <td><strong>+ / -</strong></td>
+            <td>Aumentar o disminuir cantidad de un item</td>
+        </tr>
+        <tr>
+            <td><strong>🗑️ Eliminar</strong></td>
+            <td>Quitar un producto del carrito</td>
+        </tr>
+        <tr>
+            <td><strong>Subtotal</strong></td>
+            <td>Suma de todos los items</td>
+        </tr>
+        <tr>
+            <td><strong>Total</strong></td>
+            <td>Cantidad a cobrar (con impuestos si aplica)</td>
+        </tr>
+    </table>
+    
+    <h3>4.4 Formas de Pago</h3>
+    <p>Al final del carrito, selecciona cómo se paga:</p>
+    
+    <div class="feature-grid">
+        <div class="feature-item">
+            <strong>💵 Efectivo</strong><br>
+            Ingresa monto recibido y calcula automáticamente cambio
+        </div>
+        <div class="feature-item">
+            <strong>💳 Tarjeta</strong><br>
+            Selecciona el tipo (débito/crédito) e ingresa número de referencia
+        </div>
+        <div class="feature-item">
+            <strong>🏦 Cheque</strong><br>
+            Ingresa número de cheque y banco
+        </div>
+        <div class="feature-item">
+            <strong>🔄 Transferencia</strong><br>
+            Ingresa referencia de transferencia bancaria
+        </div>
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 4 CONTINUACIÓN -->
+<div class="pdf-container page">
+    <h3>4.5 Venta a Crédito</h3>
+    <p>Para vender a crédito:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> En el carrito, selecciona <strong>"CRÉDITO"</strong> en lugar de Contado
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Selecciona el cliente o créalo nuevo:
+        <ul>
+            <li>Nombre completo</li>
+            <li>Teléfono</li>
+            <li>Email (opcional)</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Ingresa número de cuotas (1, 3, 6, etc.)
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 4:</strong> Ingresa fecha de primer pago
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 5:</strong> Haz clic en <span class="button-example">Confirmar Crédito</span>
+    </div>
+    
+    <div class="info-box">
+        <strong>💡 Nota:</strong> El crédito se guarda automáticamente. El cliente puede pagar en cuotas según lo acordado.
+    </div>
+    
+    <h2>5. Gestión de Productos</h2>
+    
+    <h3>5.1 Ver Inventario</h3>
+    <p>Haz clic en <strong>Productos</strong> en el menú para ver el catálogo:</p>
+    <ul>
+        <li>Lista completa de productos</li>
+        <li>Stock disponible de cada uno</li>
+        <li>Precio y categoría</li>
+        <li>Filtros para buscar rápidamente</li>
+    </ul>
+    
+    <h3>5.2 Agregar Producto (Solo Admin)</h3>
+    <p>Si tienes permisos de administrador:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> Haz clic en <span class="button-example">+ Nuevo Producto</span>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Completa el formulario:
+        <ul>
+            <li>Nombre del producto</li>
+            <li>Categoría (Rosas, Tulipanes, etc.)</li>
+            <li>Precio de venta</li>
+            <li>Stock inicial</li>
+            <li>Stock mínimo (para alertas)</li>
+            <li>Código de barras (opcional)</li>
+        </ul>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Haz clic en <span class="button-example">Guardar</span>
+    </div>
+    
+    <h3>5.3 Editar Producto</h3>
+    <p>Para cambiar precio o información:</p>
+    <ol>
+        <li>Encuentra el producto en la lista</li>
+        <li>Haz clic en <strong>Editar</strong> (ícono de lápiz)</li>
+        <li>Modifica los campos necesarios</li>
+        <li>Guarda los cambios</li>
+    </ol>
+    
+    <h3>5.4 Control de Stock</h3>
+    <div class="warning-box">
+        <strong>⚠️ Alerta:</strong> Cuando un producto está bajo stock, verás un ícono de alerta. Es hora de reabastecer.
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 6 -->
+<div class="pdf-container page">
+    <h2>6. Gestión de Créditos</h2>
+    
+    <h3>6.1 Crear Crédito</h3>
+    <p>Los créditos se crean automáticamente durante una venta a crédito. Para crear uno manualmente:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> Haz clic en <strong>Créditos</strong> en el menú
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Haz clic en <span class="button-example">+ Nuevo Crédito</span>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Selecciona el cliente y monto
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 4:</strong> Define cuotas y fecha de vencimiento
+    </div>
+    
+    <h3>6.2 Registrar Pago</h3>
+    <p>Cuando el cliente paga una cuota:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> Ve a <strong>Créditos Pendientes</strong>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Busca el cliente
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Haz clic en <span class="button-example">Registrar Pago</span>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 4:</strong> Ingresa monto pagado y fecha
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 5:</strong> Selecciona forma de pago
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 6:</strong> Confirma
+    </div>
+    
+    <h3>6.3 Seguimiento de Créditos</h3>
+    <table>
+        <tr>
+            <th>Estado</th>
+            <th>Significado</th>
+        </tr>
+        <tr>
+            <td><strong>Pendiente</strong></td>
+            <td>Cliente debe pagar</td>
+        </tr>
+        <tr>
+            <td><strong>Parcialmente Pagado</strong></td>
+            <td>Cliente pagó algunas cuotas</td>
+        </tr>
+        <tr>
+            <td><strong>Vencido</strong></td>
+            <td>Pasó la fecha de vencimiento</td>
+        </tr>
+        <tr>
+            <td><strong>Pagado</strong></td>
+            <td>Crédito completamente cancelado</td>
+        </tr>
+    </table>
+    
+    <div class="info-box">
+        <strong>💡 Tip:</strong> Revisa diariamente los créditos vencidos para hacer seguimiento a los clientes.
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 7 -->
+<div class="pdf-container page">
+    <h2>7. Reportes y Estadísticas</h2>
+    
+    <h3>7.1 Reporte de Ventas</h3>
+    <p>Para analizar tus ventas:</p>
+    
+    <div class="step-box">
+        <strong>Paso 1:</strong> Haz clic en <strong>Reportes</strong> en el menú
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 2:</strong> Selecciona <strong>Ventas</strong>
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 3:</strong> Elige rango de fechas (hoy, esta semana, este mes, etc.)
+    </div>
+    
+    <div class="step-box">
+        <strong>Paso 4:</strong> Ver resultados:
+        <ul>
+            <li>Total de ventas en el período</li>
+            <li>Cantidad de transacciones</li>
+            <li>Venta promedio</li>
+            <li>Comparación contado vs crédito</li>
+            <li>Gráficas de tendencias</li>
+        </ul>
+    </div>
+    
+    <h3>7.2 Reporte de Finanzas</h3>
+    <p>Para ver ganancias y gastos:</p>
+    
+    <ul>
+        <li><strong>Ingresos Totales:</strong> Dinero recaudado</li>
+        <li><strong>Costos:</strong> Costo de productos vendidos</li>
+        <li><strong>Ganancia Bruta:</strong> Ingresos - Costos</li>
+        <li><strong>Ganancia Neta:</strong> Ganancia Bruta - Gastos operacionales</li>
+        <li><strong>Margen:</strong> Porcentaje de ganancia</li>
+    </ul>
+    
+    <div class="info-box">
+        <strong>💡 Útil:</strong> Revisa este reporte mensualmente para entender la salud financiera de tu negocio.
+    </div>
+    
+    <h3>7.3 Otros Reportes</h3>
+    
+    <table>
+        <tr>
+            <th>Reporte</th>
+            <th>Información</th>
+        </tr>
+        <tr>
+            <td><strong>Inventario</strong></td>
+            <td>Stock total, productos bajos, valor del inventario</td>
+        </tr>
+        <tr>
+            <td><strong>Clientes</strong></td>
+            <td>Clientes registrados, compras por cliente, deuda por cliente</td>
+        </tr>
+        <tr>
+            <td><strong>Productos Más Vendidos</strong></td>
+            <td>Top 10 productos, cantidad y ingresos generados</td>
+        </tr>
+        <tr>
+            <td><strong>Créditos</strong></td>
+            <td>Créditos pendientes, vencidos, pagados</td>
+        </tr>
+    </table>
+    
+    <h3>7.4 Exportar Reportes</h3>
+    <div class="step-box">
+        <strong>Opción 1 - PDF:</strong><br>
+        Haz clic en <span class="button-example">Descargar PDF</span> para guardar en tu computadora
+    </div>
+    
+    <div class="step-box">
+        <strong>Opción 2 - Excel:</strong><br>
+        Haz clic en <span class="button-example">Exportar Excel</span> para abrir en planilla
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 8 -->
+<div class="pdf-container page">
+    <h2>8. Tips, Atajos y Troubleshooting</h2>
+    
+    <h3>8.1 Tips para Ser Más Rápido</h3>
+    
+    <div class="feature-grid">
+        <div class="feature-item">
+            <strong>🔍 Búsqueda Rápida</strong><br>
+            Comienza a escribir cualquier nombre de producto - busca automáticamente
+        </div>
+        <div class="feature-item">
+            <strong>🔢 Código de Barras</strong><br>
+            Un lector de código hace el trabajo 10x más rápido
+        </div>
+        <div class="feature-item">
+            <strong>💾 Carrito Persistente</strong><br>
+            El carrito se guarda automáticamente - no pierdes items
+        </div>
+        <div class="feature-item">
+            <strong>⌨️ Enter para Buscar</strong><br>
+            Presiona Enter después de escribir para buscar rápido
+        </div>
+        <div class="feature-item">
+            <strong>📱 Acceso Móvil</strong><br>
+            Usa tablet en el mostrador - más cómodo que computadora
+        </div>
+        <div class="feature-item">
+            <strong>🎯 Favoritos</strong><br>
+            Marca productos que vendes frecuentemente para acceso rápido
+        </div>
+    </div>
+    
+    <h3>8.2 Atajos de Teclado</h3>
+    
+    <table>
+        <tr>
+            <th>Atajo</th>
+            <th>Función</th>
+        </tr>
+        <tr>
+            <td><code>Ctrl + F</code></td>
+            <td>Buscar producto</td>
+        </tr>
+        <tr>
+            <td><code>Enter</code></td>
+            <td>Confirmar búsqueda</td>
+        </tr>
+        <tr>
+            <td><code>Ctrl + L</code></td>
+            <td>Limpiar carrito</td>
+        </tr>
+        <tr>
+            <td><code>Ctrl + P</code></td>
+            <td>Imprimir recibo</td>
+        </tr>
+        <tr>
+            <td><code>Esc</code></td>
+            <td>Cerrar ventanas emergentes</td>
+        </tr>
+    </table>
+    
+    <h3>8.3 Problemas Comunes y Soluciones</h3>
+    
+    <div class="warning-box">
+        <strong>❌ Problema:</strong> "El sistema no carga"<br>
+        <strong>✅ Solución:</strong> Verifica tu conexión a internet. Si está bien, recarga la página (F5 o Ctrl+R)
+    </div>
+    
+    <div class="warning-box">
+        <strong>❌ Problema:</strong> "No encuentro un producto"<br>
+        <strong>✅ Solución:</strong> Verifica que esté activo. Pregunta al admin si fue eliminado. Intenta buscar por código de barras.
+    </div>
+    
+    <div class="warning-box">
+        <strong>❌ Problema:</strong> "Se cayó la conexión a mitad de venta"<br>
+        <strong>✅ Solución:</strong> No hay problema - tu carrito se guardó. Recarga la página y continúa.
+    </div>
+    
+    <div class="warning-box">
+        <strong>❌ Problema:</strong> "El recibo no imprime"<br>
+        <strong>✅ Solución:</strong> Verifica que la impresora esté conectada. Intenta desde otro navegador.
+    </div>
+    
+</div>
+
+<!-- CAPÍTULO 8 CONTINUACIÓN -->
+<div class="pdf-container page">
+    
+    <h3>8.4 Mantenimiento Diario</h3>
+    
+    <p><strong>Cada mañana:</strong></p>
+    <ul>
+        <li>Verifica que el sistema esté funcionando</li>
+        <li>Revisa el dashboard para cualquier alerta</li>
+        <li>Chequea productos con stock bajo</li>
+    </ul>
+    
+    <p><strong>Cada tarde:</strong></p>
+    <ul>
+        <li>Revisa total de ventas del día</li>
+        <li>Revisa créditos pendientes</li>
+        <li>Imprime recibos si es necesario</li>
+    </ul>
+    
+    <p><strong>Cada semana:</strong></p>
+    <ul>
+        <li>Genera reporte de ventas</li>
+        <li>Verifica créditos vencidos</li>
+        <li>Revisa productos más/menos vendidos</li>
+        <li>Planifica reabastecimiento</li>
+    </ul>
+    
+    <p><strong>Cada mes:</strong></p>
+    <ul>
+        <li>Análisis financiero completo</li>
+        <li>Reconciliación de caja</li>
+        <li>Revisión de inventario físico</li>
+        <li>Toma de decisiones sobre precios/promociones</li>
+    </ul>
+    
+    <h3>8.5 Preguntas Frecuentes</h3>
+    
+    <p><strong>P: ¿Qué pasa si mi usuario y contraseña los olvido?</strong><br>
+    R: Contacta al administrador. No hay recuperación automática por seguridad.</p>
+    
+    <p><strong>P: ¿Puedo usar el sistema sin internet?</strong><br>
+    R: No. Necesitas conexión a internet para que funcione correctamente.</p>
+    
+    <p><strong>P: ¿Los datos se pierden si se va la luz?</strong><br>
+    R: No. Los datos se guardan en la base de datos del servidor. Pero es mejor tener una UPS (batería).</p>
+    
+    <p><strong>P: ¿Cuánto stock puedo registrar?</strong><br>
+    R: Ilimitado. El sistema maneja miles de productos sin problemas.</p>
+    
+    <p><strong>P: ¿Puedo cambiar precios rápidamente?</strong><br>
+    R: Sí. Ve a Productos, edita el producto y cambia el precio. Aplica inmediatamente.</p>
+    
+    <p><strong>P: ¿Se puede acceder desde el celular?</strong><br>
+    R: Sí. El sistema es 100% responsive y funciona perfectamente en smartphone.</p>
+    
+</div>
+
+<!-- ÚLTIMA PÁGINA -->
+<div class="pdf-container page">
+    <h2>Conclusión</h2>
+    
+    <p>¡Felicidades! Ya conoces todas las funciones principales de Mercadito Flores. Estás listo para:</p>
+    
+    <div class="info-box">
+        ✅ Procesar ventas rápidamente<br>
+        ✅ Gestionar inventario eficientemente<br>
+        ✅ Administrar créditos de clientes<br>
+        ✅ Analizar reportes y tomar decisiones<br>
+        ✅ Optimizar tu negocio
+    </div>
+    
+    <h3>Próximos Pasos Sugeridos:</h3>
+    <ol>
+        <li>Practica con transacciones de prueba</li>
+        <li>Familiar con todos los menús</li>
+        <li>Crea algunos productos de prueba</li>
+        <li>Realiza una venta completa (contado y crédito)</li>
+        <li>Genera un reporte para ver tus datos</li>
+        <li>¡Comienza a usar en producción!</li>
+    </ol>
+    
+    <h3>Contacto y Soporte</h3>
+    <p>Si tienes preguntas o problemas técnicos:</p>
+    <ul>
+        <li><strong>Administrador del Sistema:</strong> [Contacto del admin]</li>
+        <li><strong>Soporte Técnico:</strong> [Email de soporte]</li>
+        <li><strong>Horario de Atención:</strong> [Horario]</li>
+    </ul>
+    
+    <div class="info-box">
+        <strong>💡 Recuerda:</strong> El sistema se mejora constantemente. Mantente atento a actualizaciones y nuevas funciones.
+    </div>
+    
+    <hr style="margin: 30px 0; border: none; border-top: 2px solid #2ecc71;">
+    
+    <p style="text-align: center; margin-top: 50px; font-size: 14px;">
+        <strong>Mercadito Flores - Sistema POS Profesional</strong><br>
+        Manual de Usuario v1.0 | Enero 2026<br>
+        <em>Diseñado para que tu negocio florezca 🌸</em>
+    </p>
+    
+</div>
+
+</body>
+</html>

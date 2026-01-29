@@ -1,0 +1,261 @@
+Requerimientos del sistema web Mercadito Flores
+
+===============================================
+1. REQUERIMIENTOS FUNCIONALES
+===============================================
+
+1.1 GESTIÓN DE USUARIO Y AUTENTICACIÓN
+- Registro de usuarios (clientes, administradores, vendedores)
+- Login con validación de credenciales
+- Recuperación de contraseña mediante email
+- Gestión de perfiles de usuario
+- Roles y permisos (cliente, vendedor, admin, cocinero)
+- Mantener sesión activa
+- Logout seguro
+
+1.2 GESTIÓN DE PRODUCTOS
+- Crear, leer, actualizar y eliminar productos
+- Categorización de productos
+- Asignación de precios
+- Control de inventario/stock
+- Código de barras para productos
+- Imágenes de productos
+- Descripción y especificaciones
+- Estado activo/inactivo de productos
+- Búsqueda y filtrado de productos
+
+1.3 GESTIÓN DE CATEGORÍAS
+- Crear, leer, actualizar y eliminar categorías
+- Organización jerárquica de categorías
+- Asignación de productos a categorías
+- Estado de categorías
+
+1.4 CARRITO DE COMPRAS
+- Agregar productos al carrito
+- Modificar cantidad de productos
+- Eliminar productos del carrito
+- Visualizar resumen del carrito
+- Cálculo automático de totales
+- Persistencia del carrito
+
+1.5 PROCESAMIENTO DE PEDIDOS
+- Crear nuevos pedidos
+- Asignación de items a pedidos
+- Cálculo de total de pedidos
+- Seguimiento de estado del pedido
+- Historial de pedidos
+
+1.6 GESTIÓN DE COMPRAS (PROVEEDORES)
+- Registro de compras a proveedores
+- Recepción de mercancía
+- Registro de código de barras en compras
+- Actualización de inventario automática
+- Historial de compras
+
+1.7 GESTIÓN DE VENTAS
+- Registro de transacciones de venta
+- Métodos de pago
+- Recibos y facturas
+- Reporte de ventas diarias/mensuales
+- Descuentos y promociones
+
+1.8 GESTIÓN DE CLIENTES
+- Registro de clientes
+- Información de contacto
+- Historial de compras por cliente
+- Crédito disponible
+- Deudas pendientes
+
+1.9 GESTIÓN DE CRÉDITOS Y DEUDAS
+- Registro de créditos otorgados
+- Seguimiento de deudas
+- Pagos parciales de deudas
+- Reporte de deudas pendientes
+- Notificaciones de vencimiento
+
+1.10 GESTIÓN DE PROVEEDORES
+- Registro de proveedores
+- Información de contacto
+- Historial de compras
+- Términos de pago
+
+1.11 COCINA (KITCHEN)
+- Pantalla de órdenes pendientes
+- Actualización del estado de preparación
+- Notificaciones de nuevas órdenes
+- Historial de órdenes completadas
+
+1.12 BÚSQUEDA Y FILTRADO
+- Búsqueda de productos por nombre
+- Búsqueda de clientes
+- Búsqueda de órdenes
+- Filtrado por categoría
+- Filtrado por rango de precios
+- Filtrado por fecha
+
+1.13 NOTIFICACIONES
+- Notificaciones push a móvil
+- Notificaciones por WhatsApp
+- Alertas de órdenes
+- Confirmación de transacciones
+
+===============================================
+2. REQUERIMIENTOS NO FUNCIONALES
+===============================================
+
+2.1 RENDIMIENTO
+- Tiempo de respuesta < 2 segundos para consultas
+- Soporte para múltiples usuarios concurrentes
+- Caché de datos frecuentemente consultados
+- Optimización de base de datos
+
+2.2 SEGURIDAD
+- Encriptación de contraseñas (bcrypt/hashing)
+- Validación de entrada en cliente y servidor
+- Prevención de inyección SQL
+- Autenticación segura con tokens JWT
+- Protección CSRF
+- HTTPS para comunicación segura
+- Sanitización de datos de usuario
+
+2.3 DISPONIBILIDAD
+- Disponibilidad 24/7
+- Tiempo de inactividad < 2 horas mensuales
+- Backup automático de datos
+- Recuperación ante fallos
+
+2.4 ESCALABILIDAD
+- Arquitectura preparada para crecimiento
+- Base de datos optimizada para gran volumen
+- API RESTful extensible
+- Soporte para múltiples instancias
+
+2.5 USABILIDAD
+- Interfaz intuitiva y fácil de usar
+- Compatible con dispositivos móviles
+- Tiempos de carga rápidos
+- Accesibilidad básica
+
+2.6 COMPATIBILIDAD
+- Navegadores modernos (Chrome, Firefox, Edge, Safari)
+- Responsive design
+- Aplicaciones móviles (iOS y Android)
+- Dispositivos POS
+
+===============================================
+3. REQUERIMIENTOS TÉCNICOS
+===============================================
+
+3.1 BACKEND
+- Node.js con Express.js
+- API RESTful
+- Base de datos MySQL/MariaDB
+- Autenticación con JWT
+- WebSockets para comunicación en tiempo real
+- Integración con servicio WhatsApp
+
+3.2 FRONTEND WEB
+- HTML5
+- CSS3
+- JavaScript/jQuery
+- Interfaz responsiva
+- AJAX para operaciones asincrónicas
+
+3.3 FRONTEND MÓVIL
+- React Native o similar
+- Dos aplicaciones (Cliente, Cocinero)
+- Sincronización en tiempo real
+- Notificaciones push
+
+3.4 INFRAESTRUCTURA
+- Servidor web (Apache/Nginx)
+- PHP 7.4+ para compatibilidad con código existente
+- Docker para containerización
+- Base de datos relacional
+- Almacenamiento de archivos (imágenes)
+
+3.5 INTEGRACIONES
+- Integración con WhatsApp Business API
+- Pasarela de pagos (opcional)
+- Generación de reportes PDF
+
+===============================================
+4. REQUERIMIENTOS DE DATOS
+===============================================
+
+4.1 USUARIOS
+- ID único
+- Nombre completo
+- Email
+- Contraseña (encriptada)
+- Teléfono
+- Dirección
+- Rol/Tipo de usuario
+- Fecha de registro
+- Estado activo/inactivo
+
+4.2 PRODUCTOS
+- ID único
+- Nombre
+- Descripción
+- Precio
+- Stock/Inventario
+- Categoría
+- Código de barras
+- Imagen
+- Fecha de creación/actualización
+- Estado
+
+4.3 ÓRDENES
+- ID único
+- Cliente
+- Items del pedido
+- Total
+- Estado
+- Fecha de creación
+- Fecha de completación
+- Dirección de entrega
+
+4.4 TRANSACCIONES
+- ID único
+- Tipo (venta/compra)
+- Usuario
+- Total
+- Método de pago
+- Fecha
+- Detalles de items
+
+===============================================
+5. RESTRICCIONES Y LIMITACIONES
+===============================================
+
+5.1 NEGOCIO
+- Solo venta a clientes registrados
+- Límite de crédito por cliente
+- Restricción de horarios de atención
+- Control de stock mínimo
+
+5.2 TÉCNICAS
+- Compatibilidad con servidores compartidos
+- Uso de PHP debido a infraestructura actual
+- Base de datos MySQL
+- Almacenamiento limitado en servidor
+
+5.3 LEGALES
+- Cumplimiento de normativas de protección de datos
+- Términos de servicio
+- Política de privacidad
+- Cumplimiento fiscal local
+
+===============================================
+6. CRITERIOS DE ACEPTACIÓN
+===============================================
+
+✓ Sistema debe ser operacional sin errores críticos
+✓ Todas las funciones core deben estar implementadas
+✓ Base de datos debe estar poblada con datos de prueba
+✓ Documentación técnica debe estar completa
+✓ Manual de usuario debe estar disponible
+✓ Sistema debe pasar pruebas de carga básicas
+✓ Backup y recuperación deben estar configurados
+✓ Seguridad básica debe estar implementada

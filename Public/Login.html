@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Mercadito Flores</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(120deg, #007bff, #00c6ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .login-container {
+      background: #fff;
+      padding: 2em 2.5em;
+      border-radius: 14px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+
+    .login-container h2 {
+      text-align: center;
+      color: #007bff;
+      margin-bottom: 1.5em;
+    }
+
+    .login-container input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 1em;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    .login-container button {
+      width: 100%;
+      background: #007bff;
+      color: #fff;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-container button:hover {
+      background: #005fcc;
+    }
+
+    .message {
+      margin-top: 1em;
+      text-align: center;
+      color: red;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Mercadito Flores</h2>
+    <input type="text" id="usuario" placeholder="Usuario" required>
+    <input type="password" id="contraseña" placeholder="Contraseña" required>
+    <button onclick="login()">Iniciar Sesión</button>
+    <div id="msg" class="message"></div>
+  </div>
+
+  <script>
+    // Verificar si ya está autenticado
+    window.addEventListener('load', function() {
+      if (localStorage.getItem('autenticado') === 'true') {
+        window.location.href = 'Panel.html';
+      }
+    });
+
+    // Permitir enter para enviar el formulario
+    document.getElementById('usuario').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') login();
+    });
+
+    document.getElementById('contraseña').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') login();
+    });
+
+    async function login() {
+      const usuario = document.getElementById('usuario').value.trim();
+      const contraseña = document.getElementById('contraseña').value.trim();
+      const msgElement = document.getElementById('msg');
+
+      if (usuario === "" || contraseña === "") {
+        msgElement.innerText = "Por favor, complete ambos campos.";
+        msgElement.style.color = "red";
+        return;
+      }
+
+      try {
+        const response = await fetch("../backend/login.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: `usuario=${encodeURIComponent(usuario)}&contraseña=${encodeURIComponent(contraseña)}`
+        });
+
+        const result = await response.text();
+        
+        if (result.includes("Bienvenido")) {
+          msgElement.innerText = result;
+          msgElement.style.color = "green";
+          
+          // Guardar información en localStorage
+          localStorage.setItem('autenticado', 'true');
+          localStorage.setItem('usuario', usuario);
+          localStorage.setItem('nombre_usuario', result.split(',')[1]?.split('!')[0].trim() || usuario);
+          localStorage.setItem('rol_usuario', 'Vendedor'); // Esto se obtendría del servidor en caso real
+          
+          // Redirigir al panel principal
+          setTimeout(() => {
+            window.location.href = "Panel.html";
+          }, 1500);
+        } else {
+          msgElement.innerText = result;
+          msgElement.style.color = "red";
+        }
+      } catch (error) {
+        msgElement.innerText = "❌ Error de conexión con el servidor.";
+        msgElement.style.color = "red";
+        console.error("Error:", error);
+      }
+    }
+  </script>
+</body>
+</html>

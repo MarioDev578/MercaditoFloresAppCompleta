@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo del Sistema de Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2em;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .flow-diagram {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5em;
+            margin-bottom: 3em;
+        }
+
+        .flow-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            text-align: center;
+            position: relative;
+            transition: transform 0.3s;
+        }
+
+        .flow-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .flow-box h3 {
+            color: #667eea;
+            margin-bottom: 0.5em;
+            font-size: 1.3em;
+        }
+
+        .flow-box p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .flow-box .icon {
+            font-size: 2.5em;
+            margin-bottom: 0.5em;
+        }
+
+        .flow-step {
+            background: white;
+            padding: 2em;
+            border-radius: 12px;
+            margin-bottom: 2em;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .flow-step h2 {
+            color: #667eea;
+            margin-bottom: 1em;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .flow-step .step-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .details {
+            background: #f5f5f5;
+            padding: 1em;
+            border-radius: 8px;
+            margin: 1em 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .details strong {
+            color: #333;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1em;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1em 0;
+            font-family: "Courier New", monospace;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .files-list {
+            background: #f5f5f5;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin: 1em 0;
+        }
+
+        .files-list ul {
+            list-style: none;
+            margin-left: 1em;
+        }
+
+        .files-list li {
+            padding: 0.5em 0;
+            color: #333;
+        }
+
+        .files-list li:before {
+            content: "📄 ";
+            margin-right: 0.5em;
+        }
+
+        .files-list li.created {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .files-list li.created:before {
+            content: "✅ ";
+        }
+
+        .status-box {
+            background: #e8f5e9;
+            border: 2px solid #28a745;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin: 2em 0;
+            text-align: center;
+        }
+
+        .status-box h3 {
+            color: #28a745;
+            margin-bottom: 0.5em;
+        }
+
+        .status-box p {
+            color: #333;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+        }
+
+        table th,
+        table td {
+            padding: 0.75em;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table th {
+            background: #667eea;
+            color: white;
+        }
+
+        table tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.75em;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin: 1em 0;
+        }
+
+        @media (max-width: 768px) {
+            .flow-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-step {
+                padding: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 Sistema de Autenticación - Mercadito Flores</h1>
+
+        <!-- Boxes iniciales -->
+        <div class="flow-diagram">
+            <div class="flow-box">
+                <div class="icon">🌐</div>
+                <h3>Frontend</h3>
+                <p>HTML, CSS, JavaScript. Interfaz de usuario responsiva.</p>
+            </div>
+            <div class="flow-box">
+                <div class="icon">⚙️</div>
+                <h3>Backend</h3>
+                <p>PHP con SQL Server. Lógica de autenticación segura.</p>
+            </div>
+            <div class="flow-box">
+                <div class="icon">💾</div>
+                <h3>Database</h3>
+                <p>SQL Server 2012+. Almacenamiento de usuarios y datos.</p>
+            </div>
+        </div>
+
+        <!-- Flujo paso a paso -->
+        <h2 style="color: white; margin-top: 2em; margin-bottom: 1em;">📊 Flujo de Autenticación</h2>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">1</span>
+                Usuario Accede a Login
+            </h2>
+            <p>El usuario ingresa a <code>Public/Login.html</code></p>
+            <div class="details">
+                <strong>Archivos involucrados:</strong>
+                <ul style="margin-top: 0.5em; list-style: none;">
+                    <li>✅ Public/Login.html</li>
+                    <li>✅ Public/assets/style.css</li>
+                </ul>
+            </div>
+            <p style="margin-top: 1em; color: #666;">La página valida que no haya sesión activa. Si hay sesión, redirige al panel.</p>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">2</span>
+                Ingresa Credenciales
+            </h2>
+            <p>El usuario escribe usuario y contraseña</p>
+            <div class="details">
+                <strong>Validación JavaScript:</strong>
+                <ul style="margin-top: 0.5em;">
+                    <li>✓ No permite campos vacíos</li>
+                    <li>✓ Trimea espacios</li>
+                    <li>✓ Codifica caracteres especiales</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">3</span>
+                Envía Petición al Backend
+            </h2>
+            <p>Se realiza una petición POST a <code>backend/login.php</code></p>
+            <div class="code-block">
+fetch("../backend/login.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `usuario=...&contraseña=...`
+})
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">4</span>
+                Backend Valida Credenciales
+            </h2>
+            <p>PHP consulta la base de datos</p>
+            <div class="code-block">
+SELECT id_usuario, nombre_usuario, usuario, rol 
+FROM Usuarios 
+WHERE usuario = ? AND contraseña = ? AND activo = 1
+            </div>
+            <div class="details">
+                <strong>SQL Server:</strong>
+                <ul style="margin-top: 0.5em;">
+                    <li>📍 Base de datos: <code>MercaditoFloresDB</code></li>
+                    <li>📍 Tabla: <code>Usuarios</code></li>
+                    <li>📍 Usa prepared statements (seguro)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">5</span>
+                Se Crea Sesión
+            </h2>
+            <p>Si las credenciales son correctas, se crea una sesión del servidor</p>
+            <div class="code-block">
+                $_SESSION['id_usuario'] = $row['id_usuario'];
+                $_SESSION['nombre_usuario'] = $row['nombre_usuario'];
+                $_SESSION['usuario'] = $row['usuario'];
+                $_SESSION['rol'] = $row['rol'];
+                $_SESSION['autenticado'] = true;
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">6</span>
+                Se Almacena en el Cliente
+            </h2>
+            <p>JavaScript guarda datos en localStorage</p>
+            <div class="code-block">
+                localStorage.setItem('autenticado', 'true');
+                localStorage.setItem('usuario', usuario);
+                localStorage.setItem('nombre_usuario', nombre);
+                localStorage.setItem('rol_usuario', rol);
+            </div>
+        </div>
+
+        <div class="arrow">⬇️</div>
+
+        <div class="flow-step">
+            <h2>
+                <span class="step-number">7</span>
+                Redirige al Panel
+            </h2>
+            <p>Se redirige automáticamente a <code>Public/Panel.html</code></p>
+            <div class="details">
+                <strong>El panel:</strong>
+                <ul style="margin-top: 0.5em;">
+                    <li>✓ Verifica que exista sesión en localStorage</li>
+                    <li>✓ Si no existe, redirige a login</li>
+                    <li>✓ Muestra información del usuario</li>
+                    <li>✓ Proporciona botón de cerrar sesión</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Archivos Completados -->
+        <h2 style="color: white; margin-top: 2em; margin-bottom: 1em;">✅ Archivos Completados</h2>
+
+        <div class="flow-step">
+            <h3 style="color: #28a745; margin-bottom: 1em;">🎯 Archivos de Autenticación</h3>
+            <div class="files-list">
+                <ul>
+                    <li class="created">backend/login.php - Procesa autenticación</li>
+                    <li class="created">backend/logout.php - Cierra sesión</li>
+                    <li class="created">backend/verificar_sesion.php - Verifica sesión activa</li>
+                    <li class="created">backend/config.php - Configuración centralizada</li>
+                    <li class="created">backend/funciones.php - Funciones auxiliares</li>
+                </ul>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 2em; margin-bottom: 1em;">🎨 Archivos de Frontend</h3>
+            <div class="files-list">
+                <ul>
+                    <li class="created">Public/Login.html - Página de login completa</li>
+                    <li class="created">Public/Panel.html - Panel protegido</li>
+                    <li class="created">Public/assets/style.css - Estilos CSS</li>
+                    <li class="created">assets/js/auth.js - Funciones JS de autenticación</li>
+                </ul>
+            </div>
+
+            <h3 style="color: #17a2b8; margin-top: 2em; margin-bottom: 1em;">💾 Archivos de Base de Datos</h3>
+            <div class="files-list">
+                <ul>
+                    <li class="created">database/crear_tablas.sql - Crear estructura BD</li>
+                    <li class="created">database/insertar_datos.sql - Datos iniciales</li>
+                    <li>database/conexion.php - Conexión BD (ya existía)</li>
+                </ul>
+            </div>
+
+            <h3 style="color: #ffc107; margin-top: 2em; margin-bottom: 1em;">📖 Documentación</h3>
+            <div class="files-list">
+                <ul>
+                    <li class="created">GUIA_LOGIN.md - Guía completa del sistema</li>
+                    <li class="created">INSTALACION.md - Pasos de instalación</li>
+                    <li class="created">pages/productos.html - Ejemplo de página protegida</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Credenciales de Prueba -->
+        <div class="flow-step">
+            <h3 style="color: #667eea; margin-bottom: 1em;">🔑 Credenciales de Prueba</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Contraseña</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>admin</code></td>
+                            <td><code>admin123</code></td>
+                            <td>Administrador</td>
+                            <td><span class="badge badge-success">Activo</span></td>
+                        </tr>
+                        <tr>
+                            <td><code>juan</code></td>
+                            <td><code>juan123</code></td>
+                            <td>Vendedor</td>
+                            <td><span class="badge badge-success">Activo</span></td>
+                        </tr>
+                        <tr>
+                            <td><code>maria</code></td>
+                            <td><code>maria123</code></td>
+                            <td>Vendedor</td>
+                            <td><span class="badge badge-success">Activo</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="status-box">
+            <h3>🎉 ¡Sistema Completado!</h3>
+            <p>
+                Tu sistema de login está 100% funcional. Sigue los pasos en <strong>INSTALACION.md</strong> 
+                para ejecutarlo en tu servidor.
+            </p>
+        </div>
+
+        <div class="flow-step">
+            <h3 style="color: #667eea; margin-bottom: 1em;">🚀 Próximos Pasos</h3>
+            <ol style="margin-left: 1.5em; line-height: 2;">
+                <li><strong>Ejecutar scripts SQL:</strong> crear_tablas.sql e insertar_datos.sql</li>
+                <li><strong>Copiar archivos:</strong> Al servidor web (Apache/IIS)</li>
+                <li><strong>Probar login:</strong> Con las credenciales de prueba</li>
+                <li><strong>Implementar módulos:</strong> CRUD de productos, clientes, etc.</li>
+                <li><strong>Mejorar seguridad:</strong> Hashear contraseñas con bcrypt</li>
+                <li><strong>Agregar características:</strong> 2FA, recuperación de contraseña, etc.</li>
+            </ol>
+        </div>
+
+    </div>
+</body>
+</html>

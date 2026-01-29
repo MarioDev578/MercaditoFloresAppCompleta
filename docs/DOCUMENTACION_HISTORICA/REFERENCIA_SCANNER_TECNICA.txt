@@ -1,0 +1,362 @@
+================================================================================
+     REFERENCIA TÉCNICA - SCANNER INTEGRADO EN VENTAS
+================================================================================
+
+ARQUITECTURA DEL SISTEMA
+================================================================================
+
+El sistema de scanner integrado en ventas está basado en:
+
+1. INTERFAZ HTML
+   Ubicación: /pages/ventas.html (sección "scanner-section")
+   - Input texto con ID "inputScanner"
+   - Div de estado visual "scannerStatus"
+   - Botón de enfoque para activar scanner
+
+2. FUNCIONES JAVASCRIPT (en ventas.html)
+   - inicializarScannerVentas(): Prepara el listener de eventos
+   - handleScannerInput(event): Maneja eventos de teclado
+   - procesarEscaneo(codigo): Procesa y valida el código
+   - agregarAlCarrito(producto, codigo): Agrega producto al carrito
+   - agregarVistaDetalle(producto, index): Crea visualización
+   - actualizarCantidad(index): Modifica cantidad de producto
+   - eliminarDelCarrito(index): Remueve producto
+
+3. LIBRERÍA BARCODE (reutilizable)
+   Ubicación: /assets/js/barcode.js
+   Funciones utilizadas:
+   - validarCodigoDeBarras(codigo): Valida formato
+   - buscarProductoPorCodigoDeBarras(codigo, productos): Búsqueda
+   - renderizarCodigoDeBarras(): Para visualización (opcional)
+
+4. DATOS
+   - productosDisponibles: Cargados desde API al iniciar
+   - detalles[]: Array con productos del carrito actual
+   - ventasActuales: Todas las ventas registradas
+
+
+FLUJO DE DATOS
+================================================================================
+
+1. INICIALIZACIÓN:
+   window.load
+   ├─ cargarProductosYClientes()
+   │  ├─ Fetch API/productos.php → productosDisponibles[]
+   │  └─ Fetch API/clientes.php → clientesDisponibles[]
+   └─ cargarVentas()
+      └─ Fetch API/ventas.php → ventasActuales[]
+
+2. ABRIR VENTA:
+   abrirModalNuevo()
+   ├─ Limpiar detalles[]
+   ├─ Llenar select de clientes
+   └─ inicializarScannerVentas()
+      └─ inputScanner.addEventListener("keypress")
+
+3. ESCANEO:
+   inputScanner.keypress
+   ├─ Acumular caracteres en buffer
+   └─ En Enter: handleScannerInput()
+      └─ procesarEscaneo(codigo)
+         ├─ validarCodigoDeBarras(codigo)
+         │  └─ /^\d{8,13}$/.test(codigo)
+         ├─ buscarProductoPorCodigoDeBarras(codigo, productosDisponibles)
+         │  └─ Find por sku, codigo_barras o id_producto
+         └─ agregarAlCarrito(producto, codigo)
+            ├─ Buscar si ya existe en detalles[]
+            ├─ Si existe: incrementar cantidad
+            └─ Si no existe: 
+               └─ agregarVistaDetalle()
+                  └─ Crear elemento HTML y agregar al DOM
+
+4. ACTUALIZACIÓN DE UI:
+   agregarAlCarrito()
+   └─ calcularTotal()
+      └─ Reducir detalles[] y actualizar span#totalVenta
+
+5. GUARDAR VENTA:
+   guardarVenta(event)
+   ├─ Validar cliente seleccionado
+   ├─ Validar detalles[] no vacío
+   └─ POST /api/ventas.php
+      └─ Base de datos registra venta
+         ├─ INSERT Ventas (cliente, fecha, total)
+         └─ INSERT DetallesVenta (id_venta, productos...)
+
+
+ESTRUCTURA DE DATOS
+================================================================================
+
+ARRAY detalles[]:
+{
+    producto: int,          // ID del producto
+    nombre: string,         // Nombre del producto
+    cantidad: int,          // Cantidad en carrito
+    precio: float,          // Precio unitario
+    codigo: string          // Código de barra escaneado
+}
+
+Ejemplo:
+detalles = [
+    {
+        producto: 5,
+        nombre: "Coca Cola 2L",
+        cantidad: 2,
+        precio: 50.00,
+        codigo: "173195040001"
+    },
+    {
+        producto: 6,
+        nombre: "Fanta Naranja",
+        cantidad: 1,
+        precio: 40.00,
+        codigo: "173195040002"
+    }
+]
+
+ELEMENTO DOM:
+<div class="detalles-item" id="detalle-0">
+    <input type="number" ... value="2">
+    <div class="producto-info">
+        <div class="producto-nombre">Coca Cola 2L</div>
+        <div class="producto-precio">L. 50.00</div>
+    </div>
+    <span>L. 100.00</span> <!-- cantidad × precio -->
+    <button onclick="eliminarDelCarrito(0)">🗑️</button>
+</div>
+
+
+INTEGRACIÓN CON BARCODE.JS
+================================================================================
+
+Funciones importadas de barcode.js:
+
+1. validarCodigoDeBarras(codigo)
+   Parámetro: string
+   Retorna: boolean
+   Validación: /^\d{8,13}$/
+   Uso: if (validarCodigoDeBarras(codigo)) { ... }
+
+2. buscarProductoPorCodigoDeBarras(codigo, productos)
+   Parámetros: string, array
+   Retorna: object|null
+   Busca por: sku, codigo_barras, id_producto
+   Uso: const p = buscarProductoPorCodigoDeBarras(codigo, productosDisponibles)
+
+
+ESTADOS VISUALES
+================================================================================
+
+scannerStatus div puede tener 3 clases CSS:
+
+1. ESTADO INICIAL (default):
+   <div class="scanner-status">
+       ⏳ Esperando escaneo...
+   </div>
+
+2. ESTADO ÉXITO (success):
+   <div class="scanner-status success">
+       ✅ Coca Cola 2L agregado al carrito
+   </div>
+   Duración: 1500ms, luego retorna a INICIAL
+
+3. ESTADO ERROR (error):
+   <div class="scanner-status error">
+       ❌ Código inválido: 12345
+   </div>
+   Duración: 2000ms, luego retorna a INICIAL
+
+
+ESTILOS CSS PRINCIPALES
+================================================================================
+
+.scanner-section
+├─ background: gradient(#667eea → #764ba2)
+├─ padding: 2em
+└─ color: white
+
+.scanner-input-group input
+├─ flex: 1
+├─ padding: 0.7em
+├─ font-size: 1.1em
+└─ font-family: monospace
+
+.detalles-item
+├─ background: white
+├─ border: 2px solid #ddd
+└─ border-color: #28a745 cuando .nuevo
+
+.detalles-item.nuevo
+├─ background: #f1fdf5
+├─ animation automática: 500ms
+
+
+API ENDPOINTS UTILIZADOS
+================================================================================
+
+1. GET /api/productos.php?action=listar
+   Retorna: [{id_producto, nombre_producto, precio, stock, ...}]
+   Uso: cargarProductosYClientes()
+
+2. GET /api/clientes.php?action=listar
+   Retorna: [{id_cliente, nombre_cliente, ...}]
+   Uso: cargarProductosYClientes()
+
+3. GET /api/ventas.php?action=listar
+   Retorna: [{id_venta, id_cliente, nombre_cliente, total, fecha_venta, ...}]
+   Uso: cargarVentas()
+
+4. POST /api/ventas.php?action=crear
+   Body: {
+       id_cliente: int,
+       detalles: [{
+           id_producto: int,
+           cantidad: int,
+           precio_unitario: float
+       }]
+   }
+   Retorna: {success: true, id_venta: int}
+   Uso: guardarVenta()
+
+5. DELETE /api/ventas.php?action=eliminar&id=X
+   Retorna: {success: true}
+   Uso: eliminarVenta()
+
+
+MANEJO DE ERRORES
+================================================================================
+
+1. VALIDACIÓN DE ENTRADA:
+   if (!validarCodigoDeBarras(codigo)) {
+       mostrarError("❌ Código inválido: " + codigo);
+   }
+
+2. BÚSQUEDA FALLIDA:
+   const producto = buscarProductoPorCodigoDeBarras(codigo, productosDisponibles);
+   if (!producto) {
+       mostrarError("🔍 Producto no encontrado: " + codigo);
+   }
+
+3. VALIDACIÓN DE CLIENTE:
+   if (!clienteId) {
+       alert("❌ Selecciona un cliente");
+   }
+
+4. CARRITO VACÍO:
+   if (detallesValidos.length === 0) {
+       alert("❌ Agrega al menos un producto al carrito");
+   }
+
+5. ERROR DE RED:
+   try {
+       await hacerPeticion(...);
+   } catch (error) {
+       alert("❌ Error: " + error.message);
+   }
+
+
+OPTIMIZACIONES IMPLEMENTADAS
+================================================================================
+
+1. ENFOQUE AUTOMÁTICO
+   - Scanner activado con foco automático al abrir modal
+   - setTimeout 100ms para garantizar que DOM esté listo
+   - Botón "Escanear" también enfoca el input
+
+2. BÚSQUEDA EFICIENTE
+   - productosDisponibles[] cargados una sola vez
+   - Búsqueda con find() es O(n)
+   - Para mayor escala, se podría usar índice
+
+3. INCREMENTO AUTOMÁTICO
+   - Si producto existe, solo incrementa cantidad
+   - Evita duplicados en la UI
+   - Recalcula automáticamente subtotales
+
+4. VALIDACIÓN EN CLIENTE
+   - Formato validado con regex antes de buscar en BD
+   - Evita querys innecesarios
+   - Feedback visual inmediato
+
+5. LIMPIEZA DE ESTADO
+   - cerrarModal() limpia detalles[]
+   - scanner.buffer se vacía después de procesar
+   - Input se enfoca automáticamente para siguiente scan
+
+
+EXTENSIONES FUTURAS
+================================================================================
+
+1. TECLADO VIRTUAL PARA MÓVILES
+   - Agregar ontouchstart para dispositivos touchscreen
+   - Implementar selector de cantidad con + y -
+
+2. BÚSQUEDA POR VOZ
+   - Integrar Web Speech API
+   - Permitir búsqueda por nombre del producto
+
+3. DESCUENTOS Y OFERTAS
+   - Agregar campo de promoción
+   - Validar contra tabla de descuentos
+
+4. MÚLTIPLES MONEDAS
+   - Selector de moneda en modal
+   - Conversión automática de precios
+
+5. HISTORIAL DE ESCANEO
+   - Mostrar últimos 10 códigos escaneados
+   - Permitir deshacer último escaneo
+
+6. IMPRESIÓN DE RECIBO
+   - Generar PDF con productos y total
+   - Enviar a impresora térmicamente
+
+7. INTEGRACIÓN MÓVIL
+   - Versión responsive para tablets/celulares
+   - Soporte para cámaras de móvil como scanner
+
+
+DEBUGGING
+================================================================================
+
+Abrir console (F12) para ver:
+
+console.log("✅ Código leído:", codigo);
+console.log("Producto encontrado:", producto);
+console.log("Detalles actuales:", detalles);
+console.log("Total:", calcularTotal());
+
+Eventos útiles para monitorear:
+- inputScanner keypress: Detecta cada escaneo
+- buscarProductoPorCodigoDeBarras: Log de búsquedas
+- agregarAlCarrito: Log de agregaciones
+
+
+LIMITACIONES Y CONSIDERACIONES
+================================================================================
+
+1. SCANNER FÍSICO:
+   - Debe simular entrada de teclado
+   - Debe terminar con Enter (configurable en scanner)
+   - Funcionará en cualquier navegador
+
+2. RENDIMIENTO:
+   - Máximo ~500 productos sin problema
+   - Para > 1000 productos, implementar búsqueda indexada
+   - Carrito ilimitado en una sesión
+
+3. COMPATIBILIDAD:
+   - Works en: Chrome, Firefox, Safari, Edge
+   - Requires: JavaScript habilitado
+   - Mobile: Compatible con navegadores modernos
+
+4. SEGURIDAD:
+   - Validación en cliente (previene UX problems)
+   - Validación en servidor (previene ataques)
+   - SQL prepared statements en API ventas.php
+
+
+================================================================================
+                    INFORMACIÓN TÉCNICA AVANZADA
+                         Mercadito Flores
+================================================================================

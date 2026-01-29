@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist - Sistema de Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2em;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2em;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 0.5em;
+        }
+
+        header p {
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 2em;
+        }
+
+        .section {
+            margin-bottom: 2em;
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 1em;
+            padding-bottom: 0.5em;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 0.75em;
+            margin-bottom: 0.5em;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checklist li:hover {
+            background: #efefef;
+            transform: translateX(5px);
+        }
+
+        .checklist li input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 1em;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .checklist li input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .checklist label {
+            flex: 1;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checklist code {
+            background: #e8e8e8;
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin: 0 0.25em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e8e8e8;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 2em 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .status {
+            text-align: center;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin: 1em 0;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .status.incomplete {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status.complete {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 1em;
+            justify-content: center;
+            margin-top: 2em;
+        }
+
+        button {
+            padding: 0.75em 1.5em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e8e8e8;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d8d8d8;
+        }
+
+        .tip {
+            background: #e3f2fd;
+            border-left: 4px solid #2196F3;
+            padding: 1em;
+            border-radius: 4px;
+            margin: 1em 0;
+            color: #1565c0;
+        }
+
+        .tip strong {
+            display: block;
+            margin-bottom: 0.5em;
+        }
+
+        .icon {
+            font-size: 1.5em;
+        }
+
+        .completed-count {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✅ Checklist del Sistema de Login</h1>
+            <p>Mercadito Flores - Autenticación</p>
+        </header>
+
+        <div class="content">
+            <div id="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill">0%</div>
+                </div>
+                <div id="statusText" class="status incomplete">
+                    Pendiente de completar
+                </div>
+            </div>
+
+            <!-- 1. PREPARACIÓN -->
+            <div class="section">
+                <h2><span class="icon">🔧</span> 1. Preparación del Servidor</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check1">
+                        <label for="check1">PHP 7.4 o superior instalado y funcionando</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check2">
+                        <label for="check2">SQL Server 2012 o superior instalado</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check3">
+                        <label for="check3">Extensión <code>sqlsrv</code> habilitada en PHP</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check4">
+                        <label for="check4">Servidor web configurado (Apache/IIS)</label>
+                    </li>
+                </ul>
+                <div class="tip">
+                    <strong>💡 Tip:</strong> Verifica phpinfo() para confirmar que sqlsrv esté listado.
+                </div>
+            </div>
+
+            <!-- 2. BASE DE DATOS -->
+            <div class="section">
+                <h2><span class="icon">💾</span> 2. Configuración de Base de Datos</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check5">
+                        <label for="check5">Base de datos <code>MercaditoFloresDB</code> creada en SQL Server</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check6">
+                        <label for="check6">Script <code>crear_tablas.sql</code> ejecutado correctamente</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check7">
+                        <label for="check7">Tabla <code>Usuarios</code> creada con éxito</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check8">
+                        <label for="check8">Script <code>insertar_datos.sql</code> ejecutado correctamente</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check9">
+                        <label for="check9">Usuarios de prueba insertados (admin, juan, maria)</label>
+                    </li>
+                </ul>
+                <div class="tip">
+                    <strong>💡 Tip:</strong> Verifica en SQL Server Management Studio que los usuarios aparezcan en la tabla.
+                </div>
+            </div>
+
+            <!-- 3. ARCHIVOS BACKEND -->
+            <div class="section">
+                <h2><span class="icon">⚙️</span> 3. Archivos Backend (PHP)</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check10">
+                        <label for="check10">Archivo <code>backend/login.php</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check11">
+                        <label for="check11">Archivo <code>backend/logout.php</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check12">
+                        <label for="check12">Archivo <code>backend/verificar_sesion.php</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check13">
+                        <label for="check13">Archivo <code>backend/config.php</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check14">
+                        <label for="check14">Archivo <code>backend/funciones.php</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check15">
+                        <label for="check15">Configuración de servidor SQL Server verificada en <code>conexion.php</code></label>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 4. ARCHIVOS FRONTEND -->
+            <div class="section">
+                <h2><span class="icon">🎨</span> 4. Archivos Frontend (HTML/CSS/JS)</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check16">
+                        <label for="check16">Archivo <code>Public/Login.html</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check17">
+                        <label for="check17">Archivo <code>Public/Panel.html</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check18">
+                        <label for="check18">Archivo <code>Public/assets/style.css</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check19">
+                        <label for="check19">Archivo <code>assets/js/auth.js</code> existe</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check20">
+                        <label for="check20">Archivo <code>index.php</code> redirige a login</label>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 5. PRUEBAS FUNCIONALES -->
+            <div class="section">
+                <h2><span class="icon">🧪</span> 5. Pruebas Funcionales</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check21">
+                        <label for="check21">Acceso a <code>http://localhost/.../Public/Login.html</code> funciona</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check22">
+                        <label for="check22">Login con usuario <code>admin</code> y contraseña <code>admin123</code> funciona</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check23">
+                        <label for="check23">Redireccionamiento a <code>Panel.html</code> automático después de login</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check24">
+                        <label for="check24">Información del usuario se muestra en el navbar</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check25">
+                        <label for="check25">Botón "Cerrar Sesión" funciona correctamente</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check26">
+                        <label for="check26">Acceso directo a <code>Panel.html</code> sin login redirige a <code>Login.html</code></label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check27">
+                        <label for="check27">Validación de campos vacíos en login funciona</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check28">
+                        <label for="check28">Mensaje de error para credenciales incorrectas se muestra</label>
+                    </li>
+                </ul>
+                <div class="tip">
+                    <strong>💡 Tip:</strong> Prueba con todos los usuarios de prueba. También prueba con credenciales inválidas.
+                </div>
+            </div>
+
+            <!-- 6. DOCUMENTACIÓN -->
+            <div class="section">
+                <h2><span class="icon">📖</span> 6. Documentación</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check29">
+                        <label for="check29">Archivo <code>GUIA_LOGIN.md</code> leído y entendido</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check30">
+                        <label for="check30">Archivo <code>INSTALACION.md</code> leído completamente</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check31">
+                        <label for="check31">Archivo <code>FLUJO_LOGIN.html</code> visualizado</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check32">
+                        <label for="check32">Archivo <code>RESUMEN.txt</code> revisado</label>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 7. SEGURIDAD BÁSICA -->
+            <div class="section">
+                <h2><span class="icon">🔒</span> 7. Consideraciones de Seguridad</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check33">
+                        <label for="check33">Credenciales de prueba cambiarán en producción</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check34">
+                        <label for="check34">Sistema usa prepared statements (protegido contra SQL injection)</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check35">
+                        <label for="check35">Sesiones PHP se crean correctamente</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check36">
+                        <label for="check36">Se planea implementar hasheo de contraseñas (bcrypt) en producción</label>
+                    </li>
+                </ul>
+                <div class="tip">
+                    <strong>⚠️ Importante:</strong> En producción, hashea las contraseñas con bcrypt. Nunca almacenes contraseñas en texto plano.
+                </div>
+            </div>
+
+            <!-- 8. PRÓXIMOS PASOS -->
+            <div class="section">
+                <h2><span class="icon">🚀</span> 8. Próximos Pasos (Opcionales)</h2>
+                <ul class="checklist">
+                    <li>
+                        <input type="checkbox" id="check37">
+                        <label for="check37">Implementar CRUD de Productos</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check38">
+                        <label for="check38">Implementar CRUD de Clientes</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check39">
+                        <label for="check39">Implementar sistema de Ventas</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check40">
+                        <label for="check40">Crear reportes PDF/Excel</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check41">
+                        <label for="check41">Agregar autenticación de dos factores (2FA)</label>
+                    </li>
+                    <li>
+                        <input type="checkbox" id="check42">
+                        <label for="check42">Implementar API REST</label>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-primary" onclick="marcarTodos()">✅ Marcar Todo</button>
+                <button class="btn-secondary" onclick="desmarcarTodos()">❌ Desmarcar Todo</button>
+                <button class="btn-secondary" onclick="limpiarLocal()">🔄 Limpiar Progreso</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const totalItems = 42;
+
+        // Cargar progreso guardado
+        window.addEventListener('load', () => {
+            for (let i = 1; i <= totalItems; i++) {
+                const checkbox = document.getElementById(`check${i}`);
+                if (checkbox) {
+                    checkbox.checked = localStorage.getItem(`check${i}`) === 'true';
+                    checkbox.addEventListener('change', () => {
+                        localStorage.setItem(`check${i}`, checkbox.checked);
+                        actualizarProgreso();
+                    });
+                }
+            }
+            actualizarProgreso();
+        });
+
+        function actualizarProgreso() {
+            let completados = 0;
+            for (let i = 1; i <= totalItems; i++) {
+                const checkbox = document.getElementById(`check${i}`);
+                if (checkbox && checkbox.checked) {
+                    completados++;
+                }
+            }
+
+            const porcentaje = Math.round((completados / totalItems) * 100);
+            const fill = document.getElementById('progressFill');
+            const status = document.getElementById('statusText');
+
+            fill.style.width = porcentaje + '%';
+            fill.textContent = porcentaje + '%';
+
+            if (porcentaje === 100) {
+                status.className = 'status complete';
+                status.innerHTML = `
+                    <span class="icon" style="font-size: 2em;">🎉</span><br>
+                    ¡Todo completado!<br>
+                    <span class="completed-count">Tu sistema de login está 100% funcional</span>
+                `;
+            } else {
+                status.className = 'status incomplete';
+                status.textContent = `${completados}/${totalItems} pasos completados (${porcentaje}%)`;
+            }
+        }
+
+        function marcarTodos() {
+            for (let i = 1; i <= totalItems; i++) {
+                const checkbox = document.getElementById(`check${i}`);
+                if (checkbox) {
+                    checkbox.checked = true;
+                    localStorage.setItem(`check${i}`, 'true');
+                }
+            }
+            actualizarProgreso();
+        }
+
+        function desmarcarTodos() {
+            for (let i = 1; i <= totalItems; i++) {
+                const checkbox = document.getElementById(`check${i}`);
+                if (checkbox) {
+                    checkbox.checked = false;
+                    localStorage.setItem(`check${i}`, 'false');
+                }
+            }
+            actualizarProgreso();
+        }
+
+        function limpiarLocal() {
+            if (confirm('¿Limpiar el progreso guardado?')) {
+                for (let i = 1; i <= totalItems; i++) {
+                    localStorage.removeItem(`check${i}`);
+                }
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+================================================================================
+          GUÍA - SCANNER DE CÓDIGOS DE BARRA EN VENTAS
+================================================================================
+
+📱 DESCRIPCIÓN GENERAL
+================================================================================
+Sistema integrado que permite escanear códigos de barra durante las ventas,
+agregando automáticamente productos al carrito de compras de manera rápida y
+eficiente. Optimiza el proceso de venta en puntos de venta (POS).
+
+
+✨ CARACTERÍSTICAS PRINCIPALES
+================================================================================
+
+1. ESCANEO AUTOMÁTICO DE PRODUCTOS
+   ✓ Scanner físico conectado al computador
+   ✓ Detección automática de códigos de barra
+   ✓ Validación en tiempo real
+   ✓ Búsqueda por SKU, código de barra o ID
+
+2. CARRITO INTELIGENTE
+   ✓ Agregación automática de productos
+   ✓ Incremento de cantidad si el producto ya existe
+   ✓ Actualización automática del total
+   ✓ Visualización clara de productos agregados
+
+3. FEEDBACK VISUAL
+   ✓ Estado de escaneo en tiempo real
+   ✓ Indicadores de éxito/error
+   ✓ Animación de nuevo producto agregado
+   ✓ Mensajes descriptivos en pantalla
+
+4. GESTIÓN DEL CARRITO
+   ✓ Modificar cantidad de productos
+   ✓ Eliminar productos del carrito
+   ✓ Ver subtotal y total
+   ✓ Carrito persiste durante sesión
+
+
+🚀 CÓMO USAR EL SISTEMA
+================================================================================
+
+PASO 1: ACCEDER AL MÓDULO DE VENTAS
+   1. Inicia sesión en el sistema
+   2. Haz clic en "💰 Ventas" en el menú lateral
+   3. Se mostrará la lista de ventas anteriores
+
+PASO 2: CREAR NUEVA VENTA
+   1. Haz clic en el botón "➕ Nueva Venta"
+   2. Se abrirá el modal de ventas con scanner integrado
+
+PASO 3: CONFIGURAR CLIENTE
+   1. En el desplegable "👤 Cliente", selecciona el cliente de la venta
+   2. Los clientes están pre-cargados de la base de datos
+
+PASO 4: ESCANEAR PRODUCTOS
+   1. El campo del scanner está con foco automático
+   2. Coloca el scanner sobre el código de barra del producto
+   3. El scanner emitirá un "beep" y transmitirá el código
+   4. El producto se agregará automáticamente al carrito
+
+   ALTERNATIVA - ESCRITURA MANUAL:
+   - Si no tienes scanner, escribe manualmente el código de barra
+   - Presiona ENTER para procesar
+   - El sistema buscará y agregará el producto
+
+PASO 5: VERIFICAR PRODUCTOS EN CARRITO
+   1. Los productos aparecen en la sección "📦 Carrito de Compras"
+   2. Verás: cantidad, nombre, precio, subtotal
+   3. El total se actualiza automáticamente
+
+PASO 6: AJUSTAR CANTIDADES
+   1. En cada producto, modifica el número en el campo "Cantidad"
+   2. El subtotal se recalcula automáticamente
+
+PASO 7: ELIMINAR PRODUCTOS
+   1. Haz clic en el botón "🗑️" del producto a eliminar
+   2. El producto se remueve del carrito
+
+PASO 8: GUARDAR LA VENTA
+   1. Una vez agregados todos los productos
+   2. Verifica que el cliente esté seleccionado
+   3. Haz clic en "✅ Guardar Venta"
+   4. El sistema registrará la venta en la base de datos
+
+PASO 9: CONFIRMAR
+   1. Verás un mensaje "✅ Venta guardada exitosamente"
+   2. El modal se cerrará
+   3. La nueva venta aparecerá en la lista
+
+
+⚙️ CONFIGURACIÓN DEL SCANNER FÍSICO
+================================================================================
+
+REQUISITOS:
+   ✓ Scanner de código de barra USB o inalámbrico
+   ✓ Códigos de barra con formato: CODE128, EAN13, EAN8, CODE39
+
+CONEXIÓN:
+   1. Conecta el scanner al puerto USB del computador
+   2. El scanner debe simular entrada de teclado
+   3. Los scanners modernos vienen con esta configuración por defecto
+
+CONFIGURACIÓN DEL SCAN:
+   1. El sistema valida códigos de 8-13 dígitos
+   2. El scanner debe terminar con ENTER (la mayoría lo hace automáticamente)
+   3. Si tu scanner no termina con ENTER, cambia la configuración
+
+SOLUCIÓN DE PROBLEMAS:
+   • Scanner no funciona → Verifica conexión USB
+   • Códigos no se detectan → Ajusta el ángulo de lectura
+   • Código rechazado → Verifica que tenga 8-13 dígitos
+   • Scanner muy lento → Revisa configuración de velocidad
+
+
+📊 FLUJO DE TRABAJO TÍPICO
+================================================================================
+
+ESCENARIO: Venta de 5 productos a cliente "Juan Pérez"
+
+1. Abre "Nueva Venta"
+   Estado: Scanner listo, esperando entrada
+
+2. Selecciona cliente "Juan Pérez"
+   Estado: Cliente configurado
+
+3. Escanea producto 1: Código 173195040001
+   Resultado: ✅ Coca Cola 2L agregada (1x)
+   Total: L. 50.00
+
+4. Escanea producto 2: Código 173195040002
+   Resultado: ✅ Fanta Naranja agregada (1x)
+   Total: L. 50.00 + 40.00 = L. 90.00
+
+5. Escanea producto 1 nuevamente: Código 173195040001
+   Resultado: ✅ Coca Cola 2L incrementada (2x)
+   Subtotal: 2 x L. 50.00 = L. 100.00
+   Total: L. 100.00 + 40.00 = L. 140.00
+
+6. Escanea 3 productos más (códigos 003, 004, 005)
+   Total final: L. 380.00
+
+7. Haz clic "✅ Guardar Venta"
+   Resultado: ✅ Venta guardada en base de datos
+   La venta se registra con cliente, productos y total
+
+
+🎯 FUNCIONALIDADES AVANZADAS
+================================================================================
+
+1. BÚSQUEDA MÚLTIPLE
+   El sistema busca por:
+   - SKU (ej: BEB-COCA-5)
+   - Código de barra (ej: 173195040001)
+   - ID del producto (ej: 5)
+
+2. VALIDACIÓN AUTOMÁTICA
+   ✓ Valida formato del código (8-13 dígitos numéricos)
+   ✓ Verifica existencia del producto
+   ✓ Muestra feedback visual de errores
+   ✓ Reinicia automáticamente para siguiente scan
+
+3. ESTADOS VISUALES
+   
+   ⏳ ESPERANDO: Sistema listo para escaneo
+   ✅ ÉXITO: Producto agregado (verde, 1.5 segundos)
+   ❌ ERROR: Código inválido o no encontrado (rojo, 2 segundos)
+
+4. INCREMENTO AUTOMÁTICO
+   Si escaneas el mismo producto dos veces:
+   - Primera vez: Se agrega con cantidad 1
+   - Segunda vez: Se incrementa cantidad a 2
+   - Tercera vez: Se incrementa cantidad a 3, etc.
+
+
+🔧 SOLUCIÓN DE PROBLEMAS
+================================================================================
+
+PROBLEMA: "Código inválido"
+CAUSA: El código no tiene 8-13 dígitos o contiene caracteres no numéricos
+SOLUCIÓN: 
+   - Verifica el código del producto en la base de datos
+   - Asegúrate que esté bien formado (solo números)
+   - Intenta generar nuevo código desde "Gestión de Productos"
+
+PROBLEMA: "Producto no encontrado"
+CAUSA: El código no existe en la base de datos
+SOLUCIÓN:
+   1. Ve a "📦 Productos"
+   2. Busca el producto
+   3. Si no existe, créalo
+   4. Genera código de barra: botón "🔄 Generar Códigos"
+   5. Intenta escanear nuevamente
+
+PROBLEMA: El scanner no responde
+CAUSA: El input no tiene foco o hay problema de conexión
+SOLUCIÓN:
+   - Haz clic en el campo "Escanea o escribe código de barra aquí..."
+   - O haz clic en "Escanear"
+   - Verifica conexión USB del scanner
+
+PROBLEMA: Escanea pero no agrega producto
+CAUSA: El código tiene espacios o caracteres extras
+SOLUCIÓN:
+   - El sistema automáticamente trimea espacios
+   - Si persiste, reconfigura el scanner para no agregar espacios
+   - Prueba con escritura manual del código
+
+PROBLEMA: No puedo cambiar cantidad
+CAUSA: Posible problema de visualización
+SOLUCIÓN:
+   - Recarga la página
+   - Abre nueva venta desde cero
+   - Si persiste, limpia caché del navegador
+
+
+📈 ESTADÍSTICAS Y REPORTES
+================================================================================
+
+Después de guardar una venta, verás:
+   ✓ Actualización automática de "Total Ventas"
+   ✓ Suma en "Monto Total"
+   ✓ Recálculo de "Promedio por Venta"
+
+Para ver detalles de venta:
+   1. En la tabla de ventas, haz clic "👁️ Ver"
+   2. Se mostrará: ID, Cliente, Total, Fecha
+
+
+💡 CONSEJOS DE USO
+================================================================================
+
+✓ PARA MÁXIMA EFICIENCIA:
+   - Ordena los productos por ubicación en almacén
+   - Usa el scanner con ambas manos para estabilidad
+   - Mantén los códigos limpios y sin daños
+   - Practica la técnica de escaneo para velocidad
+
+✓ PARA MEJOR PRECISIÓN:
+   - Mantén el scanner a 10-15 cm del código
+   - Ángulo perpendicular para mejor lectura
+   - Escanea lentamente si tienes códigos dañados
+   - Verifica visualmente que el código sea el correcto
+
+✓ PARA EVITAR ERRORES:
+   - Confirma cliente antes de escanear
+   - Verifica cada producto agregado
+   - Cuenta cantidad de artículos físicos vs carrito
+   - Revisa total antes de guardar
+
+
+🔐 SEGURIDAD
+================================================================================
+
+El sistema implementa:
+   ✓ Validación de entrada (no permite caracteres especiales)
+   ✓ Verificación de existencia de producto
+   ✓ Registro de todas las ventas en base de datos
+   ✓ No se puede modificar venta después de guardada (solo ver/eliminar)
+
+
+📞 SOPORTE
+================================================================================
+
+Si encuentras problemas:
+1. Verifica que todos los campos requeridos estén llenos
+2. Recarga la página (F5)
+3. Limpia caché del navegador (Ctrl+Shift+Supr)
+4. Intenta en otro navegador
+5. Verifica conexión a base de datos
+
+
+================================================================================
+                       VERSIÓN: 2.0
+                   ÚLTIMA ACTUALIZACIÓN: 2025
+                   SISTEMA: Mercadito Flores
+================================================================================

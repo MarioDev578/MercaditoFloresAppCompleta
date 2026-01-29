@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Mercadito Flores</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <!-- Librería JsBarcode para generar códigos de barra -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 2em;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .search-section {
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1.5em;
+            display: flex;
+            gap: 1em;
+            align-items: flex-end;
+        }
+
+        .search-section input {
+            flex: 1;
+            padding: 0.5em;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .search-section input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .stock-badge {
+            padding: 0.3em 0.8em;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .stock-alto {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stock-medio {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .stock-bajo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .precio-badge {
+            background: #e7f3ff;
+            color: #004085;
+            padding: 0.5em 1em;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5em;
+        }
+
+        .btn-sm {
+            padding: 0.4em 0.8em;
+            font-size: 0.85em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1em;
+            margin-bottom: 2em;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 1.5em;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 0.5em;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1em;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .modal-box {
+                width: 95%;
+            }
+        }
+
+        .barcode-section {
+            background: #f9f9f9;
+            padding: 1em;
+            border-radius: 4px;
+            margin: 1em 0;
+            text-align: center;
+        }
+
+        .barcode-display {
+            margin: 1em 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sku-input {
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .barcode-actions {
+            display: flex;
+            gap: 0.5em;
+            margin-top: 1em;
+            justify-content: center;
+        }
+
+        .btn-barcode {
+            padding: 0.5em 1em;
+            font-size: 0.85em;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-barcode:hover {
+            background: #5a6268;
+        }
+
+        .btn-print {
+            background: #28a745;
+        }
+
+        .btn-print:hover {
+            background: #218838;
+        }
+
+        .btn-generate {
+            background: #007bff;
+        }
+
+        .btn-generate:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMenu()">☰</button>
+            <h1>🌸 Mercadito Flores</h1>
+        </div>
+        <div class="navbar-right">
+            <div class="user-info">
+                <strong id="nombre-usuario">Cargando...</strong>
+                <small id="rol-usuario">Cargando...</small>
+            </div>
+            <button class="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMenu()"></div>
+        
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" onclick="closeMenu()">📊 Dashboard</a></li>
+                <li><a href="productos.html" class="active" onclick="closeMenu()">📦 Productos</a></li>
+                <li><a href="categorias.html" onclick="closeMenu()">🏷️ Categorías</a></li>
+                <li><a href="clientes.html" onclick="closeMenu()">👥 Clientes</a></li>
+                <li><a href="proveedores.html" onclick="closeMenu()">🏢 Proveedores</a></li>
+                <li><a href="ventas.html" onclick="closeMenu()">💰 Ventas</a></li>
+                <li><a href="compras.html" onclick="closeMenu()">📥 Compras</a></li>
+                <li><a href="creditos.html" onclick="closeMenu()">💳 Gestión de Créditos</a></li>
+                <li><a href="reportes.html" onclick="closeMenu()">📈 Reportes</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2>📦 Gestión de Productos</h2>
+
+            <!-- Estadísticas -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalProductos">0</div>
+                    <div class="stat-label">Total Productos</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="stockTotal">0</div>
+                    <div class="stat-label">Stock Total</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="valorizacion">L. 0</div>
+                    <div class="stat-label">Valorización</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="stockBajo">0</div>
+                    <div class="stat-label">Stock Bajo</div>
+                </div>
+            </div>
+
+            <!-- Búsqueda y Botones -->
+            <div class="search-section">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar por código de barra o nombre... (sin resultados crea nuevo)" onkeyup="filtrarProductos()">
+                <button class="btn btn-success" onclick="abrirModalNuevo()">➕ Nuevo Producto</button>
+                <button class="btn btn-info" onclick="abrirModalCodigosDeBarras()" style="background: #17a2b8;">🏷️ Códigos</button>
+            </div>
+
+            <!-- Tabla de Productos -->
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaProductos">
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 2em;">
+                            ⏳ Cargando productos...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </main>
+
+    <!-- PANEL RÁPIDO FLOTANTE (FAB) -->
+    <div class="fab-overlay" id="fabOverlay" onclick="toggleFabMenu()"></div>
+    <div class="fab-container">
+        <button class="fab-main" id="fabMain" onclick="toggleFabMenu()" title="Menú Rápido">
+            ⚡
+        </button>
+        <div class="fab-menu" id="fabMenu">
+            <a href="ventas.html" class="fab-item ventas">
+                <span class="fab-item-icon">💰</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Ventas</span>
+                    <span class="fab-item-desc">Punto de Venta</span>
+                </div>
+            </a>
+            <a href="creditos.html" class="fab-item creditos">
+                <span class="fab-item-icon">📋</span>
+                <div class="fab-item-text">
+                    <span class="fab-item-title">Créditos</span>
+                    <span class="fab-item-desc">Gestión de Créditos</span>
+                </div>
+            </a>
+        </div>
+    </div>
+    </div>
+
+    <!-- Modal para Crear/Editar -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-box">
+            <span class="close" onclick="cerrarModal()">&times;</span>
+            <h2 id="modalTitulo">Nuevo Producto</h2>
+
+            <form onsubmit="guardarProducto(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoria">Categoría:</label>
+                        <select id="categoria" required>
+                            <option value="">Seleccionar...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group form-full">
+                    <label for="descripcion">Descripción:</label>
+                    <textarea id="descripcion" rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="precio">Precio (L.):</label>
+                        <input type="number" id="precio" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">Stock:</label>
+                        <input type="number" id="stock" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="stockMinimo">Stock Mínimo:</label>
+                        <input type="number" id="stockMinimo" min="0" value="10">
+                    </div>
+                </div>
+
+                <!-- Sección de Códigos de Barra -->
+                <div class="barcode-section">
+                    <label style="font-weight: bold;">🏷️ Código de Barra</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="codigoBarras">Agregar Código de Barra (8-13 dígitos):</label>
+                            <input type="text" id="codigoBarras" placeholder="Ej: 5901234123457" pattern="\d{8,13}" maxlength="13">
+                            <small style="color: #666;">Solo números, entre 8 y 13 dígitos</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1em; margin-top: 2em;">
+                    <button type="submit" class="btn btn-success" style="flex: 1;">Guardar</button>
+                    <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1;" onclick="cerrarModal()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para Búsqueda de Códigos de Barra -->
+    <div class="modal-overlay" id="modalCodigosDeBarras">
+        <div class="modal-box" style="max-width: 600px;">
+            <span class="close" onclick="cerrarModalCodigosDeBarras()">&times;</span>
+            <h2>🔍 Buscar por Código de Barra</h2>
+            
+            <div style="margin-bottom: 1.5em;">
+                <input type="text" 
+                       id="buscadorCodigoBarras" 
+                       placeholder="Ingresa código de barra (8-13 dígitos)..." 
+                       style="width: 100%; padding: 0.8em; border: 2px solid #007bff; border-radius: 5px; font-size: 1em;"
+                       pattern="\d{8,13}"
+                       maxlength="13"
+                       onkeyup="buscarProductoPorCodigoDeBarras()">
+                <small style="color: #666; display: block; margin-top: 0.5em;">🔢 Solo números, entre 8 y 13 dígitos</small>
+            </div>
+
+            <div id="resultadoBuscaCodigosDeBarras" style="min-height: 200px;">
+                <p style="text-align: center; color: #999;">Ingresa un código para buscar...</p>
+            </div>
+
+            <div style="display: flex; gap: 1em; margin-top: 2em;">
+                <button type="button" class="btn" style="background: #6c757d; color: white; flex: 1;" onclick="cerrarModalCodigosDeBarras()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/ui-effects.js"></script>
+    <script src="../assets/js/barcode.js"></script>
+    <script src="../assets/js/fab.js"></script>
+    <script>
+        let productoEnEdicion = null;
+        let categoriasDisponibles = [];
+
+        // Inicialización
+        window.addEventListener('load', function() {
+            cargarCategorias();
+            cargarProductos();
+        });
+
+        // ========== CARGAR CATEGORÍAS ==========
+        async function cargarCategorias() {
+            try {
+                const categorias = await cargarDatos('../api/categorias.php?action=listar');
+                categoriasDisponibles = categorias;
+                
+                const select = document.getElementById('categoria');
+                select.innerHTML = '<option value="">Seleccionar categoría...</option>' +
+                    categorias.map(c => `<option value="${c.id_categoria}">${c.nombre_categoria}</option>`).join('');
+            } catch (error) {
+                console.error('Error cargando categorías:', error);
+            }
+        }
+
+        // ========== CARGAR PRODUCTOS ==========
+        async function cargarProductos() {
+            try {
+                const productos = await cargarDatos('../api/productos.php?action=listar');
+                actualizarTabla(productos);
+                actualizarEstadisticas(productos);
+            } catch (error) {
+                console.error('Error cargando productos:', error);
+                document.getElementById('tablaProductos').innerHTML = 
+                    '<tr><td colspan="6" style="text-align: center; color: #dc3545;">Error al cargar productos</td></tr>';
+            }
+        }
+
+        // ========== ACTUALIZAR TABLA ==========
+        function actualizarTabla(productos) {
+            const tbody = document.getElementById('tablaProductos');
+            
+            if (productos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2em;">No hay productos registrados</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = productos.map(p => {
+                const stockBajo = p.stock < (p.stock_minimo || 10);
+                const stockMedio = p.stock < (p.stock_minimo || 10) * 1.5;
+                
+                let badgeClass = 'stock-alto';
+                if (stockBajo) badgeClass = 'stock-bajo';
+                else if (stockMedio) badgeClass = 'stock-medio';
+
+                const categoria = categoriasDisponibles.find(c => c.id_categoria == p.id_categoria);
+                
+                return `
+                    <tr>
+                        <td>${p.id_producto}</td>
+                        <td>
+                            <strong>${p.nombre_producto}</strong><br>
+                            <small style="color: #666;">${p.descripcion || 'Sin descripción'}</small>
+                        </td>
+                        <td>${categoria ? categoria.nombre_categoria : 'Sin categoría'}</td>
+                        <td>
+                            <span class="precio-badge">L. ${parseFloat(p.precio).toFixed(2)}</span>
+                        </td>
+                        <td>
+                            <span class="stock-badge ${badgeClass}">
+                                ${p.stock} ${stockBajo ? '⚠️' : ''}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm" onclick="abrirModalEditar(${p.id_producto})">✏️ Editar</button>
+                                <button class="btn btn-danger btn-sm" onclick="eliminarProducto(${p.id_producto})">🗑️ Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // ========== ACTUALIZAR ESTADÍSTICAS ==========
+        function actualizarEstadisticas(productos) {
+            const totalProductos = productos.length;
+            const stockTotal = productos.reduce((sum, p) => sum + (parseInt(p.stock) || 0), 0);
+            const valorizacion = productos.reduce((sum, p) => sum + ((parseFloat(p.precio) || 0) * (parseInt(p.stock) || 0)), 0);
+            const stockBajo = productos.filter(p => (parseInt(p.stock) || 0) < (parseInt(p.stock_minimo) || 10)).length;
+
+            document.getElementById('totalProductos').textContent = totalProductos;
+            document.getElementById('stockTotal').textContent = stockTotal;
+            document.getElementById('valorizacion').textContent = 'L. ' + valorizacion.toFixed(2);
+            document.getElementById('stockBajo').textContent = stockBajo;
+        }
+
+        // ========== FILTRAR PRODUCTOS ==========
+        async function filtrarProductos() {
+            const busqueda = document.getElementById('busqueda').value.toLowerCase().trim();
+            
+            // Si la búsqueda está vacía, mostrar todos
+            if (!busqueda) {
+                const productos = await cargarDatos('../api/productos.php?action=listar');
+                actualizarTabla(productos);
+                return;
+            }
+
+            const productos = await cargarDatos('../api/productos.php?action=listar');
+            
+            const filtrados = productos.filter(p => 
+                p.nombre_producto.toLowerCase().includes(busqueda) ||
+                (p.codigo_barras && p.codigo_barras.toLowerCase().includes(busqueda)) ||
+                (p.descripcion && p.descripcion.toLowerCase().includes(busqueda))
+            );
+            
+            // Si hay coincidencias exactas por código de barras, abrir ese producto para editar
+            const coincidenciaExactaBarras = productos.find(p => 
+                p.codigo_barras && p.codigo_barras.toLowerCase() === busqueda
+            );
+            
+            if (coincidenciaExactaBarras) {
+                // Producto encontrado por código de barras exacto
+                abrirModalEditar(coincidenciaExactaBarras.id_producto);
+                return;
+            }
+
+            // Si hay coincidencias exactas por nombre, abrir ese producto para editar
+            const coincidenciaExactaNombre = productos.find(p => 
+                p.nombre_producto.toLowerCase() === busqueda
+            );
+            
+            if (coincidenciaExactaNombre) {
+                // Producto encontrado por nombre exacto
+                abrirModalEditar(coincidenciaExactaNombre.id_producto);
+                return;
+            }
+
+            // Si hay coincidencias parciales, mostrar en tabla
+            if (filtrados.length > 0) {
+                actualizarTabla(filtrados);
+                return;
+            }
+
+            // Si NO hay coincidencias, preguntar si crear nuevo producto
+            mostrarDialogoNuevoProducto(busqueda);
+        }
+
+        // ========== DIÁLOGO PARA CREAR NUEVO PRODUCTO ==========
+        function mostrarDialogoNuevoProducto(terminoBusqueda) {
+            const resultado = confirm(
+                `❌ No se encontró producto con: "${terminoBusqueda}"\n\n` +
+                `¿Deseas crear un nuevo producto con este nombre?`
+            );
+            
+            if (resultado) {
+                abrirModalNuevoConDatos(terminoBusqueda);
+            } else {
+                // Si cancela, mostrar todos los productos nuevamente
+                actualizarTabla([]);
+                setTimeout(() => {
+                    const productos = cargarDatos('../api/productos.php?action=listar');
+                    productos.then(p => actualizarTabla(p));
+                }, 100);
+            }
+        }
+
+        // ========== ABRIR MODAL NUEVO CON DATOS PRELLENADOS ==========
+        function abrirModalNuevoConDatos(terminoBusqueda) {
+            productoEnEdicion = null;
+            document.getElementById('modalTitulo').textContent = 'Nuevo Producto';
+            document.getElementById('nombre').value = terminoBusqueda;
+            document.getElementById('descripcion').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('stock').value = '';
+            document.getElementById('stockMinimo').value = '10';
+            document.getElementById('categoria').value = '';
+            document.getElementById('codigoBarras').value = '';
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('precio').focus();
+        }
+
+        // ========== ABRIR MODAL NUEVO ==========
+        function abrirModalNuevo() {
+            productoEnEdicion = null;
+            document.getElementById('modalTitulo').textContent = 'Nuevo Producto';
+            document.getElementById('nombre').value = '';
+            document.getElementById('descripcion').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('stock').value = '';
+            document.getElementById('stockMinimo').value = '10';
+            document.getElementById('categoria').value = '';
+            document.getElementById('codigoBarras').value = '';
+            document.getElementById('modal').classList.add('show');
+            document.getElementById('nombre').focus();
+        }
+
+        // ========== ABRIR MODAL EDITAR ==========
+        async function abrirModalEditar(id) {
+            try {
+                const productos = await cargarDatos('../api/productos.php?action=listar');
+                const producto = productos.find(p => p.id_producto == id);
+                
+                if (!producto) {
+                    alert('Producto no encontrado');
+                    return;
+                }
+
+                productoEnEdicion = id;
+                document.getElementById('modalTitulo').textContent = 'Editar Producto';
+                document.getElementById('nombre').value = producto.nombre_producto;
+                document.getElementById('descripcion').value = producto.descripcion || '';
+                document.getElementById('precio').value = producto.precio;
+                document.getElementById('stock').value = producto.stock;
+                document.getElementById('stockMinimo').value = producto.stock_minimo || 10;
+                document.getElementById('categoria').value = producto.id_categoria;
+                document.getElementById('codigoBarras').value = producto.codigo_barras || '';
+                document.getElementById('modal').classList.add('show');
+                document.getElementById('nombre').focus();
+            } catch (error) {
+                alert('Error cargando producto: ' + error.message);
+            }
+        }
+
+        // ========== CERRAR MODAL ==========
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('show');
+            productoEnEdicion = null;
+        }
+
+        // ========== GUARDAR PRODUCTO ==========
+        async function guardarProducto(event) {
+            event.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const precio = parseFloat(document.getElementById('precio').value);
+            const stock = parseInt(document.getElementById('stock').value);
+            const stockMinimo = parseInt(document.getElementById('stockMinimo').value);
+            const categoria = document.getElementById('categoria').value;
+            const codigoBarras = document.getElementById('codigoBarras').value.trim();
+
+            // Validar que los números sean válidos
+            if (!nombre || isNaN(precio) || isNaN(stock) || !categoria || precio <= 0) {
+                alert('❌ Por favor, completa todos los campos requeridos con valores válidos\n- Nombre: texto obligatorio\n- Precio: número mayor a 0\n- Stock: número\n- Categoría: obligatoria');
+                return;
+            }
+
+            // Validar código de barra si se proporciona
+            if (codigoBarras && !/^\d{8,13}$/.test(codigoBarras)) {
+                alert('❌ Código de barra inválido\n- Debe tener entre 8 y 13 dígitos numéricos\n- Ej: 5901234123457');
+                return;
+            }
+
+            const datos = {
+                nombre_producto: nombre,
+                descripcion: descripcion,
+                precio: precio,
+                stock: stock,
+                stock_minimo: isNaN(stockMinimo) ? 10 : stockMinimo,
+                id_categoria: parseInt(categoria)
+            };
+
+            // Agregar código de barra si se proporciona
+            if (codigoBarras) {
+                datos.codigo_barras = codigoBarras;
+            }
+
+            try {
+                if (productoEnEdicion) {
+                    // Actualizar
+                    await hacerPeticion(`../api/productos.php?action=actualizar&id=${productoEnEdicion}`, 'POST', datos);
+                    alert('✅ Producto actualizado exitosamente');
+                } else {
+                    // Crear
+                    await hacerPeticion('../api/productos.php?action=crear', 'POST', datos);
+                    alert('✅ Producto creado exitosamente');
+                }
+                
+                cerrarModal();
+                cargarProductos();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== ELIMINAR PRODUCTO ==========
+        async function eliminarProducto(id) {
+            if (!confirm('¿Estás seguro de que deseas eliminar este producto?')) {
+                return;
+            }
+
+            try {
+                await hacerPeticion(`../api/productos.php?action=eliminar&id=${id}`, 'DELETE');
+                alert('✅ Producto eliminado exitosamente');
+                cargarProductos();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // ========== ABRIR MODAL DE CÓDIGOS DE BARRA ==========
+        async function abrirModalCodigosDeBarras() {
+            const modal = document.getElementById('modalCodigosDeBarras');
+            modal.classList.add('show');
+
+            // Cargar productos
+            try {
+                const productos = await cargarDatos('../api/productos.php?action=listar');
+                
+                // Guardar productos en variable global
+                window.productosGlobal = productos;
+                
+                // Limpiar campos y enfocar en el buscador
+                document.getElementById('buscadorCodigoBarras').value = '';
+                document.getElementById('resultadoBuscaCodigosDeBarras').innerHTML = '<p style="text-align: center; color: #999;">Ingresa un código para buscar...</p>';
+                document.getElementById('buscadorCodigoBarras').focus();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al cargar productos');
+            }
+        }
+
+        // ========== CERRAR MODAL DE CÓDIGOS DE BARRA ==========
+        function cerrarModalCodigosDeBarras() {
+            const modal = document.getElementById('modalCodigosDeBarras');
+            modal.classList.remove('show');
+        }
+
+        // ========== BUSCAR PRODUCTO POR CÓDIGO DE BARRA ==========
+        function buscarProductoPorCodigoDeBarras() {
+            const codigo = document.getElementById('buscadorCodigoBarras').value.trim();
+            const resultadoDiv = document.getElementById('resultadoBuscaCodigosDeBarras');
+            const productos = window.productosGlobal || [];
+
+            // Si está vacío, mostrar mensaje inicial
+            if (codigo === '') {
+                resultadoDiv.innerHTML = '<p style="text-align: center; color: #999;">Ingresa un código para buscar...</p>';
+                return;
+            }
+
+            // Validar formato
+            if (!/^\d{8,13}$/.test(codigo)) {
+                resultadoDiv.innerHTML = '<p style="text-align: center; color: #dc3545;">❌ Código inválido. Debe tener 8-13 dígitos numéricos.</p>';
+                return;
+            }
+
+            // Buscar producto
+            const producto = productos.find(p => p.codigo_barras === codigo);
+
+            if (!producto) {
+                resultadoDiv.innerHTML = `
+                    <div style="text-align: center; padding: 2em;">
+                        <p style="color: #dc3545; font-size: 1.2em;">❌ Código no encontrado</p>
+                        <p style="color: #666;">No hay productos con el código: <strong>${codigo}</strong></p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Mostrar producto encontrado
+            const categoria = categoriasDisponibles.find(c => c.id_categoria == producto.id_categoria);
+            resultadoDiv.innerHTML = `
+                <div style="background: #f8f9fa; padding: 1.5em; border-radius: 5px; border-left: 4px solid #28a745;">
+                    <h3 style="margin-top: 0; color: #28a745;">✅ Producto Encontrado</h3>
+                    
+                    <div style="margin: 1em 0;">
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>ID:</strong>
+                            <span>${producto.id_producto}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>Nombre:</strong>
+                            <span>${producto.nombre_producto}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>Categoría:</strong>
+                            <span>${categoria ? categoria.nombre_categoria : 'Sin categoría'}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>Precio:</strong>
+                            <span>L. ${parseFloat(producto.precio).toFixed(2)}</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>Stock:</strong>
+                            <span>${producto.stock} unidades</span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 120px 1fr; gap: 1em; margin-bottom: 1em;">
+                            <strong>Código:</strong>
+                            <span style="font-family: monospace; font-weight: bold;">${producto.codigo_barras}</span>
+                        </div>
+                    </div>
+
+                    <div style="background: white; padding: 1em; border-radius: 4px; margin-top: 1em; text-align: center;">
+                        <svg id="barcodePreview" style="max-width: 200px; height: auto;"></svg>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="editarProducto(${producto.id_producto})" style="width: 100%; margin-top: 1em;">✏️ Editar Producto</button>
+                </div>
+            `;
+
+            // Renderizar código de barra
+            try {
+                JsBarcode("#barcodePreview", producto.codigo_barras, {
+                    format: "CODE128",
+                    width: 2,
+                    height: 60,
+                    displayValue: true,
+                    fontSize: 14,
+                    margin: 5
+                });
+            } catch (error) {
+                console.error('Error renderizando código de barra:', error);
+            }
+        }
+
+        // ========== EDITAR PRODUCTO (desde búsqueda de código de barra) ==========
+        function editarProducto(id) {
+            abrirModalEditar(id);
+            cerrarModalCodigosDeBarras();
+        }
+
+        // Cerrar modal al hacer clic fuera
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        // Cerrar modal con ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+</body>
+</html>

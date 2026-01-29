@@ -1,0 +1,198 @@
+═══════════════════════════════════════════════════════════════════
+CHECKLIST DE INSTALACIÓN - CÓDIGOS DE BARRA
+═══════════════════════════════════════════════════════════════════
+
+Verifica que todos los archivos estén en su lugar:
+
+✅ PASO 1: Verificar Archivos Creados
+────────────────────────────────────────────────────────────────────
+
+□ assets/js/barcode.js
+  ├─ ¿Existe el archivo?
+  ├─ ¿Tiene +230 líneas?
+  └─ ¿Contiene funciones de generación y lectura?
+
+□ pages/lector_codigos.html
+  ├─ ¿Existe el archivo?
+  ├─ ¿Se ve en el navegador?
+  └─ ¿Tiene campo de entrada y formulario?
+
+□ database/migracion_codigos_barra.sql
+  ├─ ¿Existe el archivo?
+  └─ ¿Contiene ALTER TABLE con sku y codigo_barras?
+
+✅ PASO 2: Verificar Modificaciones
+────────────────────────────────────────────────────────────────────
+
+□ pages/productos.html
+  ├─ ¿Se cargó JsBarcode desde CDN?
+    Ver línea: <script src="https://cdn.jsdelivr.net/npm/jsbarcode"
+  ├─ ¿Existe botón "🏷️ Códigos"?
+  ├─ ¿Existe sección de código de barra en modal?
+  ├─ ¿Funciona botón "🔄 Generar Códigos"?
+  └─ ¿Se ve preview del código de barra?
+
+□ pages/dashboard.html
+  ├─ ¿Se agregó "📱 Lector de Códigos" en sidebar?
+  └─ ¿El enlace lleva a pages/lector_codigos.html?
+
+□ database/crear_tablas.sql
+  ├─ ¿Contiene "sku VARCHAR(50) UNIQUE"?
+  └─ ¿Contiene "codigo_barras VARCHAR(50) UNIQUE"?
+
+✅ PASO 3: Configurar Base de Datos
+────────────────────────────────────────────────────────────────────
+
+Si es BASE DE DATOS NUEVA (si usas crear_tablas.sql):
+□ Ejecuta: database/crear_tablas.sql (completo)
+  - Incluye los nuevos campos de código de barra
+
+Si es BASE DE DATOS EXISTENTE:
+□ Ejecuta: database/migracion_codigos_barra.sql
+  - Agrega campos a tabla Productos existente
+  - Crea índices automáticamente
+
+VERIFICAR MIGRACIÓN:
+```sql
+SELECT * FROM Productos LIMIT 1;
+```
+¿Ves las columnas "sku" y "codigo_barras"? ✅
+
+✅ PASO 4: Probar Funcionalidad
+────────────────────────────────────────────────────────────────────
+
+□ GENERAR CÓDIGO:
+  1. Ve a Productos
+  2. Haz clic en "➕ Nuevo Producto"
+  3. Completa: nombre, precio, stock, categoría
+  4. En sección código de barra, haz clic en "🔄 Generar"
+  5. ¿Se generaron SKU y Código de Barra?
+  6. ¿Se ve preview del código de barra?
+
+□ GUARDAR PRODUCTO:
+  1. Haz clic en "Guardar"
+  2. ¿Ves mensaje "✅ Producto creado exitosamente"?
+  3. Ve a Productos y busca el producto
+  4. ¿Aparece en la lista?
+
+□ VER CÓDIGOS:
+  1. En Productos, haz clic en "🏷️ Códigos"
+  2. ¿Se abre modal con códigos?
+  3. ¿Se ven códigos de barra renderizados?
+  4. ¿Funciona el filtro de categoría?
+
+□ IMPRIMIR:
+  1. En modal de códigos, haz clic en "🖨️ Imprimir"
+  2. ¿Se abre ventana de impresión?
+  3. ¿Se ven códigos formateados para imprimir?
+  4. ¿Puedes imprimir en papel adhesivo?
+
+□ ESCANEAR:
+  1. Ve a Sidebar → "📱 Lector de Códigos"
+  2. ¿Carga la página?
+  3. Haz clic en campo de entrada
+  4. Escribe manualmente un código (ej: 17319504001)
+  5. Presiona ENTER
+  6. ¿Busca y muestra el producto?
+
+✅ PASO 5: Verificar Consola del Navegador
+────────────────────────────────────────────────────────────────────
+
+Abre F12 (Developer Tools) y verifica:
+
+□ ¿No hay errores rojos?
+□ ¿Se cargó barcode.js?
+  Busca en Console: ¿ves "barcode.js" en Sources?
+□ ¿Se cargó JsBarcode?
+  Escribe en console: typeof JsBarcode
+  ¿Muestra "function"?
+
+✅ PASO 6: Probar Validaciones
+────────────────────────────────────────────────────────────────────
+
+□ CÓDIGO INVÁLIDO:
+  1. En Lector de Códigos
+  2. Escribe: "abc" (solo letras)
+  3. Presiona ENTER
+  4. ¿Muestra "⚠️ Código Inválido"?
+
+□ CÓDIGO NO ENCONTRADO:
+  1. En Lector de Códigos
+  2. Escribe: "99999999999" (código inexistente)
+  3. Presiona ENTER
+  4. ¿Muestra "❌ Producto No Encontrado"?
+
+✅ PASO 7: Verificar Rendimiento
+────────────────────────────────────────────────────────────────────
+
+□ ¿La página de Productos carga rápido?
+□ ¿El modal de códigos se abre en menos de 2 segundos?
+□ ¿El escaneo busca producto en menos de 1 segundo?
+□ ¿La impresión abre rápido?
+
+✅ PASO 8: Documentación
+────────────────────────────────────────────────────────────────────
+
+□ GUIA_CODIGOS_DE_BARRA.txt
+  ├─ ¿Existe el archivo?
+  ├─ ¿Es legible?
+  └─ ¿Contiene instrucciones completas?
+
+□ IMPLEMENTACION_CODIGOS_BARRA.txt
+  ├─ ¿Existe el archivo?
+  └─ ¿Contiene referencia técnica?
+
+□ README_CODIGOS_BARRA.txt
+  ├─ ¿Existe el archivo?
+  └─ ¿Resumida los cambios?
+
+═══════════════════════════════════════════════════════════════════
+ESTADO FINAL
+═══════════════════════════════════════════════════════════════════
+
+Si todos los checkboxes están marcados ✅:
+→ ¡INSTALACIÓN COMPLETADA EXITOSAMENTE!
+
+Si alguno no está marcado ❌:
+→ Revisa la sección correspondiente
+→ Verifica que los archivos estén en el lugar correcto
+→ Comprueba que no haya errores de sintaxis
+→ Revisa la consola del navegador (F12)
+
+═══════════════════════════════════════════════════════════════════
+SOLUCIÓN DE PROBLEMAS
+═══════════════════════════════════════════════════════════════════
+
+PROBLEMA: Los códigos de barra no se ven
+SOLUCIÓN:
+  □ Verifica que JsBarcode esté cargado: typeof JsBarcode en console
+  □ Recarga la página (Ctrl+F5)
+  □ Borra caché del navegador
+
+PROBLEMA: El lector de códigos no funciona
+SOLUCIÓN:
+  □ Verifica que el campo tenga foco (haz clic primero)
+  □ Comprueba que los números sean válidos (8-13 dígitos)
+  □ Revisa consola para errores
+
+PROBLEMA: Base de datos no tiene las nuevas columnas
+SOLUCIÓN:
+  □ Ejecuta migracion_codigos_barra.sql
+  □ Verifica que no haya errores en la ejecución
+  □ Recarga phpMyAdmin
+
+PROBLEMA: No puedo imprimir códigos
+SOLUCIÓN:
+  □ Usa navegador Chrome o Firefox (mejor soporte)
+  □ Deshabilita bloqueadores de pop-ups
+  □ Verifica que JsBarcode esté cargado en ventana de impresión
+
+═══════════════════════════════════════════════════════════════════
+CONTACTO Y SOPORTE
+═══════════════════════════════════════════════════════════════════
+
+Documentación técnica: assets/js/barcode.js
+Manual de usuario: GUIA_CODIGOS_DE_BARRA.txt
+Referencia: IMPLEMENTACION_CODIGOS_BARRA.txt
+
+═══════════════════════════════════════════════════════════════════

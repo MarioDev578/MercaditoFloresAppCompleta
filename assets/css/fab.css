@@ -1,0 +1,166 @@
+/* ============================================ */
+/* PANEL RÁPIDO FLOTANTE (FAB) */
+/* ============================================ */
+.fab-container {
+    position: fixed;
+    bottom: 2em;
+    right: 2em;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.8em;
+}
+
+.fab-main {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-size: 1.5em;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 1001;
+}
+
+.fab-main:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.fab-main.active {
+    transform: rotate(45deg);
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+}
+
+.fab-menu {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+    pointer-events: none;
+}
+
+.fab-menu.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: all;
+}
+
+.fab-item {
+    width: 200px;
+    padding: 1em 1.2em;
+    background: white;
+    border: 2px solid #f0f0f0;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    color: #333;
+    font-weight: 500;
+}
+
+.fab-item:hover {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #f0f2ff 0%, #f9f7ff 100%);
+    transform: translateX(-5px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.2);
+}
+
+.fab-item.ventas {
+    border-left: 4px solid #28a745;
+}
+
+.fab-item.ventas:hover {
+    border-color: #667eea;
+    border-left: 4px solid #28a745;
+}
+
+.fab-item.creditos {
+    border-left: 4px solid #ff9800;
+}
+
+.fab-item.creditos:hover {
+    border-color: #667eea;
+    border-left: 4px solid #ff9800;
+}
+
+.fab-item-icon {
+    font-size: 1.5em;
+    min-width: 30px;
+}
+
+.fab-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2em;
+}
+
+.fab-item-title {
+    font-weight: bold;
+    font-size: 0.95em;
+}
+
+.fab-item-desc {
+    font-size: 0.75em;
+    color: #999;
+}
+
+/* Overlay para cerrar FAB */
+.fab-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    z-index: 998;
+}
+
+.fab-overlay.active {
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .fab-container {
+        bottom: 1em;
+        right: 1em;
+    }
+
+    .fab-main {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2em;
+    }
+
+    .fab-item {
+        width: 160px;
+        padding: 0.8em 1em;
+        font-size: 0.9em;
+    }
+
+    .fab-item-icon {
+        font-size: 1.2em;
+    }
+
+    .fab-item-desc {
+        display: none;
+    }
+}
