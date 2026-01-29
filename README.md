@@ -258,4 +258,4 @@ Para soporte técnico o reportar problemas, consultar la documentación en `/doc
 
 ---
 
-Desarrollado para Mercadito Flores | v3.0 | 2024
+Desarrollado para Mercadito Flores | v3.0 | 2025 | Desarrollado por Mario Alberto Flores Girón
