@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS Proveedores (
 -- Tabla de Ventas
 CREATE TABLE IF NOT EXISTS Ventas (
     id_venta INT PRIMARY KEY AUTO_INCREMENT,
-    id_cliente INT NOT NULL,
+    id_cliente INT,
     id_usuario INT,
     fecha_venta TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     total DECIMAL(10, 2) NOT NULL,

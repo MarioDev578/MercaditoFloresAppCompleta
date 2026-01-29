@@ -57,9 +57,9 @@ function listarVentas($conn) {
     // Verificar si se pide solo ventas de hoy
     $soloHoy = isset($_GET['hoy']) && $_GET['hoy'] === '1';
     
-    $query = "SELECT v.id_venta, c.nombre_cliente, u.nombre_usuario, v.fecha_venta, v.total, v.estado, v.tipo_venta
+    $query = "SELECT v.id_venta, IFNULL(c.nombre_cliente, 'Mostrador') as nombre_cliente, u.nombre_usuario, v.fecha_venta, v.total, v.estado, v.tipo_venta
               FROM Ventas v
-              JOIN Clientes c ON v.id_cliente = c.id_cliente
+              LEFT JOIN Clientes c ON v.id_cliente = c.id_cliente
               JOIN Usuarios u ON v.id_usuario = u.id_usuario";
     
     // Si se pide solo hoy, filtrar por fecha actual
@@ -93,9 +93,9 @@ function obtenerVenta($conn) {
         return;
     }
     
-    $query = "SELECT v.*, c.nombre_cliente, u.nombre_usuario 
+    $query = "SELECT v.*, IFNULL(c.nombre_cliente, 'Mostrador') as nombre_cliente, u.nombre_usuario 
               FROM Ventas v
-              JOIN Clientes c ON v.id_cliente = c.id_cliente
+              LEFT JOIN Clientes c ON v.id_cliente = c.id_cliente
               JOIN Usuarios u ON v.id_usuario = u.id_usuario
               WHERE v.id_venta = ?";
     
@@ -134,9 +134,6 @@ function crearVenta($conn) {
             respuestaError('Formato JSON inválido: ' . json_last_error_msg());
         }
         
-        if (!isset($data['id_cliente'])) {
-            respuestaError('Falta id_cliente');
-        }
         if (!isset($data['detalles']) || empty($data['detalles'])) {
             respuestaError('Falta detalles o está vacío');
         }
@@ -150,7 +147,7 @@ function crearVenta($conn) {
         }
         
         // Preparar datos
-        $id_cliente = intval($data['id_cliente']);
+        $id_cliente = isset($data['id_cliente']) && !empty($data['id_cliente']) ? intval($data['id_cliente']) : NULL;
         $id_usuario = isset($_SESSION['id_usuario']) ? intval($_SESSION['id_usuario']) : 1;
         $fecha_venta = date('Y-m-d H:i:s');
         $tipo_venta = isset($data['tipo_venta']) && !empty($data['tipo_venta']) ? (string)$data['tipo_venta'] : 'contado';
@@ -172,6 +169,7 @@ function crearVenta($conn) {
             respuestaError('Error al preparar query: ' . $conn->error);
         }
         
+        // Usar 'i' para NULL en id_cliente, 'i' para id_usuario, 's' para fecha, 'd' para total, 's' para tipo_venta y estado
         $stmt->bind_param('iisdss', $id_cliente, $id_usuario, $fecha_venta, $total, $tipo_venta, $estado);
         
         if (!$stmt->execute()) {
